@@ -210,6 +210,11 @@ Takes two or more arguments and produces a multi-band output image where the ban
 bandcombine(image1, image2, [image3, ...])
 ```
 
+### Python Syntax
+```
+image1.bandcombine(image2, [image3, ...])
+```
+
 ### Parameters
 * image1
 
@@ -235,6 +240,11 @@ Extracts a single band from a multi-band image.
 bandextract(image, bandNum)
 ```
 
+### Python Syntax
+```
+image.bandextract(band=0)
+```
+
 ### Parameters
 * image
 
@@ -252,7 +262,7 @@ bandextract([my-rgb-image], 2)
 ## con Function
 Sets the output value of each pixel based on a condition and assignment expressions passed to the function. This is roughly equivalent an if/then/else type of assignment. It can also be called as an if/then/else if/then/else expression with any number of "else if" expressions. The output type will be the most specific data type of all of the input images used in the expressions passed to this operation.
 
-### Syntax
+### Command Line Syntax
 ```
 # Use con like an if/then/else
 #
@@ -270,18 +280,18 @@ con(condition, trueAssignment, falseAssignment)
 con(condition1, trueAssignment1, condition2, trueAssignment2, falseAssignment)
 ```
 
-### Parameters
+#### Parameters
 * condition
 
     Boolean image expression to evaluate
 * trueAssignment
 
-    The value to assign to the output pixel if condition evaluates to true for the input pixel. A raster expression can be used here
+    The value to assign to the output pixel if condition evaluates to true for the input pixel. A raster expression or a constant can be used here
 * falseAssignment
 
-    The value to assign to the output pixel if condition evaluates to false for the input pixel. A raster expression can be used here.
+    The value to assign to the output pixel if condition evaluates to false for the input pixel. A raster expression or a constant can be used here.
 
-### Examples:
+#### Examples:
 ```
 # if the source pixel is less than 100, set the output pixel to 0, otherwise set it to 1.
 # Note that if any pixel value in myImage is nodata, the output pixel will be nodata
@@ -291,6 +301,58 @@ con([myimage] < 100.0, 0, 1)
 # 200, set it to 1, otherwise set it to 1.
 # Note that if any pixel value in myImage is nodata, the output pixel will be nodata
 con([myimage] < 100.0, 0, [myimage] < 200.0, 1, 2)
+```
+
+### Python Syntax
+```
+# Use con like an if/then/else with constants for both "if" and "else"
+#
+# if (condition)
+# then result = positiveConst
+# else result = negativeConst
+condition.con(positiveConst, negativeConst)
+
+# Use con like an if/then/elseif/then/else with a combination of rasters and constants
+# if (condition1)
+# then result = image
+# else if (condition2)
+# then result = positiveRaster
+# else result = negativeRaster
+condition1.con(image, condition2, positiveRaster, negativeRaster)
+```
+
+#### Parameters
+* condition
+
+    Boolean image expression to evaluate
+* positiveConst
+
+    The constant value to assign to the output pixel if condition evaluates to true for the input pixel. This cannot be used in conjunction with positiveRaster.
+* positiveRaster
+
+    The raster whose pixel value is assigned to assign to the output pixel if condition evaluates to true for the input pixel. This cannot be used in conjunction with positiveConst.
+* negativeConst
+
+    The constant value to assign to the output pixel if condition evaluates to false for the input pixel. This cannot be used in conjunction with negativeRaster.
+* negativeRaster
+
+    The raster whose pixel value is assigned to assign to the output pixel if condition evaluates to false for the input pixel. This cannot be used in conjunction with negativeConst.
+
+The caller is required to specify both a positive value (positiveConst or positiveRaster) and a negative value (negativeConst or negativeRaster).
+
+#### Examples:
+```
+# if the source pixel is less than 100, set the output pixel to 0, otherwise set it to 1.
+# Note that if any pixel value in myImage is nodata, the output pixel will be nodata
+condition = ([myimage] < 100.0)
+condition.con(0, 1)
+
+# if the source pixel is less than 100, set the output pixel to 0, else if it's less than
+# 200, set it to 1, otherwise set it to 1.
+# Note that if any pixel value in myImage is nodata, the output pixel will be nodata
+condition1 = ([myimage] < 100.0)
+condition2 = ([myimage] < 200.0)
+condition1.con(0, condition2, 1, 2)
 ```
 
 ## convert Function
