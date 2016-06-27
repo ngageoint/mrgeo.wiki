@@ -205,9 +205,26 @@ This section describes map algebra functions that produce raster output. The inp
 ## bandcombine Function
 Takes two or more arguments and produces a multi-band output image where the bands are numbered according to the order they are listed in the arguments. The output image will have one band for each input image.
 
-### Syntax
+### Command Line Syntax
 ```
 bandcombine(image1, image2, [image3, ...])
+```
+
+##### Parameters
+* image1
+
+    Becomes band 1 of the output image
+* image2
+
+    Becomes band 2 of the output image
+* image3
+
+    Becomes band 3 of the output image
+
+##### Examples:
+```
+# With landsat bands for a scene ingested, the following will produce a 3-band true color image
+bandcombine([landsat8-image-b4], [landsat8-image-b3, [landsat8-image-b2])
 ```
 
 ### Python Syntax
@@ -215,37 +232,33 @@ bandcombine(image1, image2, [image3, ...])
 image1.bandcombine(image2, [image3, ...])
 ```
 
-### Parameters
+##### Parameters
 * image1
 
     Becomes band 1 of the output image
-* image1
+* image2
 
     Becomes band 2 of the output image
 * image3
 
     Becomes band 3 of the output image
 
-### Examples:
+##### Examples:
 ```
 # With landsat bands for a scene ingested, the following will produce a 3-band true color image
-bandcombine([landsat8-image-b4], [landsat8-image-b3, [landsat8-image-b2])
+image1 = [landsat8-image-b4]
+image1.bandcombine([landsat8-image-b3, [landsat8-image-b2])
 ```
 
 ## bandextract Function
 Extracts a single band from a multi-band image.
 
-### Syntax
+### Command Line Syntax
 ```
 bandextract(image, bandNum)
 ```
 
-### Python Syntax
-```
-image.bandextract(band=0)
-```
-
-### Parameters
+##### Parameters
 * image
 
     The multi-band image from which to extract a band
@@ -253,10 +266,30 @@ image.bandextract(band=0)
 
     The number of the band to extract where the first band is 1
 
-### Examples:
+##### Examples:
 ```
 # Extract the green band from an RGB image
 bandextract([my-rgb-image], 2)
+```
+
+### Python Syntax
+```
+image.bandextract(band=1)
+```
+
+##### Parameters
+* image
+
+    The multi-band image from which to extract a band
+* bandNum
+
+    The number of the band to extract where the first band is 1
+
+##### Examples:
+```
+# Extract the green band from an RGB image
+image = [my-rgb-image]
+image.bandextract(2)
 ```
 
 ## con Function
@@ -280,7 +313,7 @@ con(condition, trueAssignment, falseAssignment)
 con(condition1, trueAssignment1, condition2, trueAssignment2, falseAssignment)
 ```
 
-#### Parameters
+##### Parameters
 * condition
 
     Boolean image expression to evaluate
@@ -291,7 +324,7 @@ con(condition1, trueAssignment1, condition2, trueAssignment2, falseAssignment)
 
     The value to assign to the output pixel if condition evaluates to false for the input pixel. A raster expression or a constant can be used here.
 
-#### Examples:
+##### Examples:
 ```
 # if the source pixel is less than 100, set the output pixel to 0, otherwise set it to 1.
 # Note that if any pixel value in myImage is nodata, the output pixel will be nodata
@@ -321,7 +354,7 @@ condition.con(positiveConst, negativeConst)
 condition1.con(image, condition2, positiveRaster, negativeRaster)
 ```
 
-#### Parameters
+##### Parameters
 * condition
 
     Boolean image expression to evaluate
@@ -340,7 +373,7 @@ condition1.con(image, condition2, positiveRaster, negativeRaster)
 
 The caller is required to specify both a positive value (positiveConst or positiveRaster) and a negative value (negativeConst or negativeRaster).
 
-#### Examples:
+##### Examples:
 ```
 # if the source pixel is less than 100, set the output pixel to 0, otherwise set it to 1.
 # Note that if any pixel value in myImage is nodata, the output pixel will be nodata
