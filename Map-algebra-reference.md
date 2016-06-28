@@ -407,11 +407,11 @@ The following tables shows the min and max allowable values and nodata value for
 | "float32" | -3.4028235E38 | 3.4028235E38 | NaN |
 | "float64" | -1.7976931348623157E308 | 1.7976931348623157E308 | NaN |
 
-### Syntax
+### Command Line Syntax
 ```
 convert(input, toType, conversionMethod)
 ```
-### Parameters
+##### Parameters
 
 * input - The source image to be converted to a different data type
 * toType - one of:
@@ -425,62 +425,110 @@ convert(input, toType, conversionMethod)
   * "mod"
   * "fit"
 
-### Examples:
+##### Examples:
 
 ```
 # convert a float32 image to an int image using modulo on the source values
 s = convert([myFloatImage], "int", "mod");
 
 # convert a short image to a float image - defaults to "truncate" which in this case retains
-# all of the source value
+# all of the source values
 s = convert([myShortImage], "float32")
+```
+
+### Python Syntax
+```
+image.convert(toType, conversionMethod="truncate")
+```
+##### Parameters
+
+* image - The source image to be converted to a different data type
+* toType - one of:
+  * "byte"
+  * "short"
+  * "int"
+  * "float32"
+  * "float64"
+* conversionMethod - one of:
+  * "truncate" (default value when this parameter is omitted)
+  * "mod"
+  * "fit"
+
+##### Examples:
+
+```
+# convert a float32 image to an int image using modulo on the source values
+s = myFloatImage.convert("int", "mod");
+
+# convert a short image to a float image - defaults to "truncate" which in this case retains
+# all of the source values
+s = myShortImage.convert("float32")
 ```
 
 ## CostDistance Function
 
-CostDistance calculates the cost starting from a source point to all other accessible pixels given the friction surface and a maxCost parameter. The following rules apply:
+CostDistance calculates the cost starting from one or more source points to all other accessible pixels given the friction surface and a maxCost parameter. The following rules apply:
 
  * Any null or negative value in the friction surface is considered impassible
- * The cost raster is assumed to be cost per meter not cost per pixel.
+ * The cost raster is assumed to be cost per meter not cost per pixel (e.g. seconds per meter).
 
-Cost Distance uses queen's movement (cost can be calculated to any of a pixel's eight neighbors). To calculate the cost of a destination pixel given a source pixel the following steps are applied:
+Beginning with each of the source points provided, the algorithm computes the cost to traverse to each of its eight neighbors. If the new cost computed for any neighbor pixel is smaller than the currently stored cost for that neighbor pixel, then it changes the cost to that pixel and re-processes that neighbor's pixels. This continues until there are no more pixels to process. Note also that if maxCost >= 0, it will stop processing neighbors once the cost to the neighbor exceeds the maxCost value.
 
- * The friction surface is transformed from a one band friction in cost per meter to a 2 band surface where the first band is cost per pixel in width (longitude) and the second band is cost per pixel in height (latitude). When used with the following process it results in an approximate result for the diagonal calculations.
+When the provided friction surface is single band, the same friction value is used when computing the cost to  all eight neighbors. When using an 8-band friction surface, it uses the value from the appropriate band based on the direction of travel to each neighbor pixel.
 
- * The transformed friction surface is then used to calculate the cost between two pixels in the following ways:
-
+### Command Line Syntax
 ```
-    fhs = source friction horizontal + destination friction horizontal
-    fvs = source friction vertical + destination friction vertical
-    destination cost = source cost + sqrt(fhs * fhs + fvs * fvs) / 2
+CostDistance(sourcePoints, [zoomLevel], friction, [maxCost])
 ```
 
-### Syntax
-```
-CostDistance(sourcePoint, [zoomLevel], friction, [maxCost])
-```
+##### Parameters
+* sourcePoints
 
-### Parameters
-* sourcePoint
-
-    Specifies the point from which the cost distance is calculated. This must be an InlineCsv function call - see the example as well as the description of InlineCsv for more information
+    Specifies the points from which the cost distance is calculated. This can be any vector data source of points (e.g. InlineCsv, shapefile, GeoWave).
 * zoomLevel
 
     This optional parameter specifies the zoom level of the output raster. If not specified, the maximum zoom level of the input friction image will be used.
 * friction
 
-    The friction image with pixel values in cost per meter.
+    The friction image with pixel values in cost per meter (e.g. seconds per meter)
 * maxCost
 
     Calculate cost out to a maximum of this value. No cost limit if this parameter is not provided or assigned to a value < 0.
 
-### Examples:
+##### Examples:
 ```
 # Define the starting point for cost distance using InlineCsv
 srcPoint = InlineCsv("GEOMETRY", "'POINT(66.67 34.04)'");
 friction = [/mrgeo/images/myfriction];
 # Uses the maxzoom level of the friction surface and max cost of 30000
 result = CostDistance(srcPoint, friction, 30000);
+```
+
+### Python Syntax
+```
+friction.CostDistance(maxCost, zoom, args)
+```
+
+##### Parameters
+* friction
+
+    The friction image with pixel values in cost per meter.
+* zoom
+
+    This parameter specifies the zoom level of the output raster. Use -1 to indciate the maximum zoom level of the input friction image will be used.
+* maxCost
+
+    Calculate cost out to a maximum of this value. No cost limit if this parameter is not provided or assigned to a value < 0.
+* args
+
+    A variable argument list of longitude/latitude pairs of the point(s) from which the cost distance is calculated. See examples below.
+
+##### Examples:
+```
+friction = [/mrgeo/images/myfriction];
+# Uses the max zoom level of the friction surface and max cost of 30000. It specifies
+# a single source point at longitude 66.67 and latitude 34.04
+result = friction.CostDistance(30000, -1, 66.67, 34.04);
 ```
 
 ## Crop Functions
