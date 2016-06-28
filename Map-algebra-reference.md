@@ -472,9 +472,9 @@ CostDistance calculates the cost starting from one or more source points to all 
  * Any null or negative value in the friction surface is considered impassible
  * The cost raster is assumed to be cost per meter not cost per pixel (e.g. seconds per meter).
 
-Beginning with each of the source points provided, the algorithm computes the cost to traverse to each of its eight neighbors. If the new cost computed for any neighbor pixel is smaller than the currently stored cost for that neighbor pixel, then it changes the cost to that pixel and re-processes that neighbor's pixels. This continues until there are no more pixels to process. Note also that if maxCost >= 0, it will stop processing neighbors once the cost to the neighbor exceeds the maxCost value.
+Each of the source points is translated to its corresponding pixel in the friction surface, and the algorithm begins with those source pixels. For all the pixels in the processing queue, it computes the cost to traverse to all eight neighbor pixels. If the new cost computed for any neighbor pixel is smaller than the currently stored cost for that neighbor pixel, then it changes the cost to that pixel and adds that neighbor pixel to the processing queue. This continues until there are no more pixels in the processing queue. Note also that if maxCost >= 0, it will stop processing neighbors once the cost to the neighbor exceeds the maxCost value.
 
-When the provided friction surface is single band, the same friction value is used when computing the cost to  all eight neighbors. When using an 8-band friction surface, it uses the value from the appropriate band based on the direction of travel to each neighbor pixel.
+When the provided friction surface is single band, the same friction value is used when computing the cost to  all eight neighbors. When using an 8-band friction surface, it uses the value from the appropriate band based on the direction of travel to each neighbor pixel. The first band of the friction surface is the "up" direction, and they are numbered clockwise from there. So band 1 is up, band 2 is up and to the right, band 3 is to the right, etc...
 
 ### Command Line Syntax
 ```
