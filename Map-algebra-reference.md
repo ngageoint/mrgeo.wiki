@@ -11,6 +11,7 @@ __Quick Links__
   * [convert](#convert-function)
   * [CostDistance](#costdistance-function)
   * [crop](#crop-functions)
+  * [directionalslope](#directionalslope-function)
   * [export](#export-function)
   * [fill](#fill-functions)
   * [focalStat](#focalstat-function)
@@ -246,8 +247,10 @@ image1.bandcombine(image2, [image3, ...])
 ##### Examples:
 ```
 # With landsat bands for a scene ingested, the following will produce a 3-band true color image
-image1 = [landsat8-image-b4]
-image1.bandcombine([landsat8-image-b3, [landsat8-image-b2])
+b4 = mrgeo.load_image("landsat8-image-b4")
+b3 = mrgeo.load_image("landsat8-image-b3")
+b2 = mrgeo.load_image("landsat8-image-b2")
+b4.bandcombine(b3, b2)
 ```
 
 ## bandextract Function
@@ -288,7 +291,7 @@ image.bandextract(band=1)
 ##### Examples:
 ```
 # Extract the green band from an RGB image
-image = [my-rgb-image]
+image = mrgeo.load_image("my-rgb-image")
 image.bandextract(2)
 ```
 
@@ -527,7 +530,7 @@ friction.CostDistance(maxCost, zoom, args)
 
 ##### Examples:
 ```
-friction = [/mrgeo/images/myfriction];
+friction = mrgeo.load_image("/mrgeo/images/myfriction")
 # Uses the max zoom level of the friction surface and max cost of 30000. It specifies
 # a single source point at longitude 66.67 and latitude 34.04
 result = friction.CostDistance(30000, -1, 66.67, 34.04);
@@ -908,7 +911,7 @@ If units for the output pixel values are not specified, the default units are ra
 ```
 slope(elevationInput, [units])
 ```
-### Parameters
+##### Parameters
 
 * elevationInput - The elevation data from which to compute slope
 * units (optional) - The units of the pixel values in the output
@@ -917,9 +920,71 @@ slope(elevationInput, [units])
   * "gradient"
   * "percent"
 
-### Examples:
+##### Examples:
 ```
 slope([myElevation], "deg");
+```
+
+## directionalslope Function
+Computes the slope from each pixel to each of its 8 neighbors using elevation input data and stores the results in eight different bands as follows:
+
+<table>
+
+<tr>
+<td align="center">Band 8</td>
+<td align="center">Band 1</td>
+<td align="center">Band 2</td>
+</tr>
+<tr>
+<td align="center">Band 7</td>
+<td align="center">X</td>
+<td align="center">Band 3</td>
+</tr>
+<tr>
+<td align="center">Band 6</td>
+<td align="center">Band 5</td>
+<td align="center">Band 4</td>
+</tr>
+
+</table>
+
+The slope value in each direction is calculated as the arctan of rise over run.
+
+### Command Line Syntax
+```
+directionalslope(elevationInput, units)
+```
+##### Parameters
+
+* elevationInput - The elevation data from which to compute slope
+* units (optional) - The units of the pixel values in the output. The default value is "rad".
+  * "deg"
+  * "rad"
+  * "gradient"
+  * "percent"
+
+##### Examples:
+```
+mySlope = directionalslope([my-elevation], "deg");
+```
+
+### Python Syntax
+```
+elevationInput.directionalslope(units="rad")
+```
+##### Parameters
+
+* elevationInput - The elevation data from which to compute slope
+* units (optional) - The units of the pixel values in the output
+  * "deg"
+  * "rad"
+  * "gradient"
+  * "percent"
+
+##### Examples:
+```
+myElevation = mrgeo.load_image("myElevation")
+mySlope = myElevation.directionalslope("deg");
 ```
 
 ## aspect Function
