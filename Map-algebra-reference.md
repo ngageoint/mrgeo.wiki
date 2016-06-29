@@ -476,6 +476,8 @@ Each of the source points is translated to its corresponding pixel in the fricti
 
 When the provided friction surface is single band, the same friction value is used when computing the cost to  all eight neighbors. When using an 8-band friction surface, it uses the value from the appropriate band based on the direction of travel to each neighbor pixel. The first band of the friction surface is the "up" direction, and they are numbered clockwise from there. So band 1 is up, band 2 is up and to the right, band 3 is to the right, etc...
 
+The [slope](#slope-function) and [directionalslope](#directionalslope-function) map algebra functions may be useful when computing friction surfaces. For directional friction surfaces, running raster math against it will execute in each of the bands. This makes the map algebra for computing a directional friction surface easy when the same computation is required in each direction. If different calculations are required for each band, use [bandextract](#bandextract-function) to split apart a directional slope, then run the required map algebra on each individual band, and lastly recombine the individual bands into a directional friction surface using [bandcombine](#bandcombine-function).
+
 ### Command Line Syntax
 ```
 CostDistance(sourcePoints, [zoomLevel], friction, [maxCost])
