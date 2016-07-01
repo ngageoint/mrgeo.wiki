@@ -633,35 +633,35 @@ export(image, output, [singleFile], [zoom], [numTiles], [mosaicSize], [format], 
 
     true if you want to export to a single file, false otherwise. When exporting to a single file, care must be taken to ensure the image you are requesting is not too large to fit into memory. This value is false by default.
 
-* zoom
+* zoom (optional)
 
     The zoom level of the MrGeo image to be exported. This will only work if you have built a pyramid for the MrGeo image. The default is -1, meaning the max zoom for the image.
-* numTiles
+* numTiles (optional)
 
     Set a a limit on the number of tiles to export. The default is -1, meaning no limit.
-* mosaicSize
+* mosaicSize (optional)
 
     When specified, it exports multiple files, each of which contains N x N tiles where N is the value specified for this argument. This is useful for a large image that cannot be exported at the zoom level you desire without running out of memory and when you wish to have fewer output files that are larger. The default value is -1, meaning no mosaicing is done.
-* format
+* format (optional)
 
     Must be "tif", "png" or "jpg". The default value is "tif".
-* randomTile
+* randomTile (optional)
 
     When "true", it exports random tile(s) from the input MrGeo image. The numTiles argument must be >= 1 in order to export random tiles. The default value is "false".
 
-* tmsNaming
+* tmsNaming (optional)
 
     When "true" the MrGeo tiles are written out in a TMS sub-directory and tile-naming format "output/Z/X/.tif" where Z is the zoom level, X is the tile's x coordinate and Y is the tile's Y coordinate. The default value is "false".
-* colorScale
+* colorScale (optional)
 
     The name of the MrGeo color scale to use for the output image.
-* tileIds
+* tileIds (optional)
 
     A comma-separated list of TMS tile id's to be exported. This argument is not yet implemented, so it has no effect. The default value is "".
-* bounds
+* bounds (optional)
 
     The bounds of the MrGeo image to export in the format "minLon, minLat, maxLon, maxLat". The default value is "", meaning the full bounds of the image.
-* allLevels
+* allLevels (optional)
 
     When "true", it exports an image for each zoom of the MrGeo image. Note that the output name should include a "$Z" component to distinguish the various zoom outputs.
 
@@ -729,13 +729,13 @@ When "fill" is called, the output image retains the same bounds as the input ima
 
 The caller can either pass the bounds values explicitly using minX, minY, maxX and maxY or pass another raster whose bounds are used for the crop area.
 
-### Syntax
+### Command Line Syntax
 ```
 fill(image, fillValue)
 fillbounds(image, fillValue, minX, minY, maxX, maxY)
 fillbounds(image, fillValue, cropToImage)
 ```
-### Parameters
+##### Parameters
 * image
 
     MrGeo image to be filled
@@ -758,7 +758,7 @@ fillbounds(image, fillValue, cropToImage)
 
     A MrGeo image whose bounds should be used as the crop bounds. This argument can be used in place of minX, minY, maxX and maxY.
 
-### Examples:
+##### Examples:
 ```
 # Keep the original input image's bounds and just replace nodata values with 0.0
 fill([myimage], 0.0)
@@ -769,6 +769,50 @@ fillbounds([myimage], 0.0, -91.0, 23.0, -88.0, 26.0)
 # Change the bounds for the new image to match the bounds of myOtherImage, and replace nodata
 # values with 0.0. Use FAST fill type
 fillbounds([myimage], 0.0, [myOtherImage])
+```
+
+### Python Syntax
+```
+image.fill(constFill=None, fillRaster=None)
+image.fillbounds(constFill=None, boundsRaster=None, fillRaster=None, w=None, s=None, e=None, n=None)
+```
+##### Parameters
+* image
+
+    MrGeo image to be filled
+* constValue
+
+    The value with which to replace nodata pixel values
+* cropToImage
+
+    A MrGeo image whose bounds should be used as the crop bounds. This argument can be used in place of w, s, e and n.
+* w
+
+    The minimum longitude in degrees (west edge of the bounds)
+* s
+
+    The minimum latitude in degrees (south edge of the bounds)
+* e
+
+    The maximum longitude in degrees (east edge of the bounds)
+* n
+
+    The maximum latitude in degrees (north edge of the bounds)
+
+##### Examples:
+```
+myImage = mrgeo.load_image("my-image")
+
+# Keep the original input image's bounds and just replace nodata values with 0.0
+myImage.fill(constValue=0.0)
+
+# Change the bounds for the new image, and replace nodata values with 0.0. Use FAST fill type
+myImage.fillbounds(constValue=0.0, w=-91.0, s=23.0, e=-88.0, n=26.0)
+
+# Change the bounds for the new image to match the bounds of myOtherImage, and replace nodata
+# values with 0.0. Use FAST fill type
+moOtherImage = mrgeo.load_image("my-other-image")
+myImage.fillbounds(constValue=0.0, fillRaster=myOtherImage)
 ```
 
 ## focalStat Function
@@ -813,11 +857,11 @@ When the neighborhood is an even number of pixels, the pixel being processed wil
 </tr>
 </table>
  
-### Syntax
+### Command Line Syntax
 ```
 focalStat(stat, image, neighborhoodSize, ignoreNoData)
 ```
-### Parameters
+##### Parameters
 * stat
 
     the statistic to compute against the neighborhood pixel values (including the pixel being processed). Must be one of:
@@ -840,7 +884,7 @@ focalStat(stat, image, neighborhoodSize, ignoreNoData)
 
     When "true", the statistical computation will only include neighborhood pixels that are not nodata. The nodata pixel values are ignored. When "false", if any of the pixels in the neighborhood are nodata, then the output pixel value is set to nodata.
 
-### Examples:
+##### Examples:
 ```
 # Compute the mean value of the neighborhood around each pixel where the neighborhood is 15 pixels wide and tall
 focalStat("mean", [myimage], "15p", "true")
@@ -849,16 +893,53 @@ focalStat("mean", [myimage], "15p", "true")
 focalStat("mean", [myimage], "300m", "true")
 ```
 
+### Python Syntax
+```
+image.focalStat(stat, neighborhoodSize, ignoreNoData)
+```
+##### Parameters
+* stat
+
+    the statistic to compute against the neighborhood pixel values (including the pixel being processed). Must be one of:
+  * "min"
+  * "max"
+  * "range"
+  * "count"
+  * "sum"
+  * "mean"
+  * "median"
+  * "stddev"
+
+* image
+
+    MrGeo input image to process
+* neighborhoodSize
+
+    The size of the square neighborhood of pixels to use which can be specified in pixels (e.g. "10p") or meters (e.g. "300m")
+* ignoreNoData
+
+    When True, the statistical computation will only include neighborhood pixels that are not nodata. The nodata pixel values are ignored. When False, if any of the pixels in the neighborhood are nodata, then the output pixel value is set to nodata.
+
+##### Examples:
+```
+myImage = mrgeo.load_image("my-image")
+# Compute the mean value of the neighborhood around each pixel where the neighborhood is 15 pixels wide and tall
+myImage.focalStat("mean", "15p", True)
+
+# Compute the median value of the neighborhood around each pixel where the neighborhood is 300 meters wide and tall
+myImage.focalStat("mean", "300m", True)
+```
+
 ## Kernel Function
 Performs a spatial kernel by doing a weighted average over each pixel. The weighted average is determined by the kernel method used. The following rules also apply:
 * Any input null value is ignored and not included in weighting.
 * Only the first channel of the raster is processed.
 
-### Syntax
+### Command Line Syntax
 ```
 kernel(type, image, parameters)
 ```
-### Parameters
+##### Parameters
 * type
 
     The kernel type to apply.
@@ -876,43 +957,85 @@ kernel(type, image, parameters)
 
     The sigma to use for the kernel in meters
 
-### Examples:
+##### Examples:
 ```
 kernel("gaussian", [myimage], 125.0)
 kernel("laplacian", [myimage], 250.0)
 ```
 
+### Python Syntax
+```
+image.kernel(type, sigma)
+```
+##### Parameters
+* image
+
+    MrGeo image on which to run the kernel
+* type
+
+    The kernel type to apply.
+    * gaussian - gaussian kernel
+    * laplacian - laplacian kernel
+* sigma
+
+    The sigma to use for the kernel in meters
+
+##### Examples:
+```
+myImage = mrgeo.load_image("my-image")
+myImage.kernel("gaussian", 125.0)
+myImage.kernel("laplacian", 250.0)
+```
 
 ## Mosaic Function
-Mosaics multiple images together into a single output image. The order of the inputs is important because each pixel of the output gets its value from the first input that has a non-nodata value for that pixel. If the bounds of the inputs differ, the resulting image will be across the minimum bounding rectangle of all the inputs.
+Mosaics multiple images together into a single output image. The order of the inputs is important because each pixel of the output gets its value from the first input that has a non-nodata value for that pixel. If the bounds of the inputs differ, the resulting image will be across the maximum bounding rectangle of all the inputs.
 
-### Syntax
+### Command Line Syntax
 ```
 mosaic(input1, input2, [input3, ...])
 ```
-### Parameters
+##### Parameters
 * inputs - each of the rasters to mosaic together
 
-### Examples:
+##### Examples:
 ```
 mosaic([myimage1], [myimage2])
 mosaic([myimage1], [myimage2], [myimage3], [myimage4])
 ```
 
+### Python Syntax
+```
+input1.mosaic(args)
+```
+##### Parameters
+* input1 - the first image to be included in the mosaic
+* args - a variable argument list for image2 through imageN to be included in the mosaic
+
+##### Examples:
+```
+myImage1 = mrgeo.load_image("image1")
+myImage2 = mrgeo.load_image("image2")
+myImage3 = mrgeo.load_image("image3")
+myImage4 = mrgeo.load_image("image4")
+
+myImage1.mosaic(myimage2)
+myImage1.mosaic(myimage2, myimage3, myimage4)
+```
+
 ## quantiles Function
 Computes quantiles for an existing raster and produces a copy of that raster with the quantiles stored in its metadata. Because quantiles are compute-intensive, MrGeo does not compute them automatically for all images like it does other statistics. This map algebra function allows the user to control when quantiles are computed and for which images. To speed up the computation, the caller can optionally specify a value for the "fraction" parameter, resulting in random sampling the specified fraction of pixels from each tile to use in the computation. For example, specifying 0.5 results in using half of the available pixel values to compute the quantiles. Using a fraction < 1.0 results in estimated quantile values in favor of speeding up the operation.
 
-### Syntax
+### Command Line Syntax
 ```
 quantiles(inputImage, numQuantiles, [fraction])
 ```
-### Parameters
+##### Parameters
 
-* inputImage - The image for qhich quantiles should be computed
+* inputImage - The image for which quantiles should be computed
 * numQuantiles - The number of quantiles to compute. Specifying 4 indicates to compute quartiles which will compute the 3 values that define the quartiles. Specifying 10 indicates to compute deciles which will compute the 9 values that define the deciles.
-* fraction - A value between 0.0 and 1.0 that determine the fraction of the pixels from each tile that are sampled without replacement for the quantile computation.
+* fraction - A value between 0.0 and 1.0 that determines the fraction of the pixels from each tile that are randomly sampled without replacement for the quantile computation.
 
-### Examples:
+##### Examples:
 
 In the following script, the output of the map algebra script itself is a raster of 0's and 1's based on whether the slope at each pixel is 0 or greater than 0. In order to save the slope computation itself, include the "save" function call.
 ```
@@ -921,6 +1044,28 @@ quantiles([myInput], 10);
 # compute estimated deciles for the input image by sampling 30 percent of the pixel values of each input tile
 # without replacement
 quantiles([myInput], 10, 0.3);
+```
+
+### Python Syntax
+```
+inputImage.quantiles(numQuantiles, fraction=1.0)
+```
+##### Parameters
+
+* inputImage - The image for which quantiles should be computed
+* numQuantiles - The number of quantiles to compute. Specifying 4 indicates to compute quartiles which will compute the 3 values that define the quartiles. Specifying 10 indicates to compute deciles which will compute the 9 values that define the deciles.
+* fraction - A value between 0.0 and 1.0 that determines the fraction of the pixels from each tile that are randomly sampled without replacement for the quantile computation.
+
+##### Examples:
+
+In the following script, the output of the map algebra script itself is a raster of 0's and 1's based on whether the slope at each pixel is 0 or greater than 0. In order to save the slope computation itself, include the "save" function call.
+```
+myInput = mrgeo.load_image("my-input")
+# compute exact deciles for the input image
+quantiles(10);
+# compute estimated deciles for the input image by sampling 30 percent of the pixel values of each input tile
+# without replacement
+myInput.quantiles(10, 0.3);
 ```
 
 ## RasterizeVector and RasterizePoints Functions
