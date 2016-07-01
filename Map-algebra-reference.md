@@ -541,14 +541,14 @@ Crops the size of the input raster either to tile bounds or to exact bounds. An 
 
 The caller can either pass the bounds values explicitly using minX, minY, maxX and maxY or pass another raster whose bounds are used for the crop area.
 
-### Syntax
+### Command Line Syntax
 ```
 crop(image, minX, minY, maxX, maxY)
 crop(image, cropToImage)
 cropexact(image, minX, minY, maxX, maxY)
 cropexact(image, cropToImage)
 ```
-### Parameters
+##### Parameters
 * image
 
     MrGeo image to be cropped
@@ -568,7 +568,7 @@ cropexact(image, cropToImage)
 
     A MrGeo image whose bounds should be used as the crop bounds. This argument can be used in place of minX, minY, maxX and maxY.
 
-### Examples:
+##### Examples:
 ```
 crop([myimage], -93.3, 25.0, -91.0, 26.5)
 
@@ -576,16 +576,53 @@ crop([myimage], -93.3, 25.0, -91.0, 26.5)
 crop([myimage], [myOtherImage])
 ```
 
+### Python Syntax
+```
+image.crop(rasterForBounds=None, w=None, s=None, e=None, n=None)
+image.cropexact(rasterForBounds=None, w=None, s=None, e=None, n=None)
+```
+##### Parameters
+The caller must pass either rasterForBounds (leaving w, s, e, and n set to None) or set w, s, e, and n and set rasterForBounds to None.
+
+* image
+
+    MrGeo image to be cropped.
+
+* w
+    The minimum longitude in degrees (left edge of the crop area). When setting this, also set s, e, and n and set rasterForBounds = None.
+* s
+
+    The minimum latitude in degrees (bottom edge of the crop area)
+* e
+
+    The maximum longitude in degrees (right edge of the crop area)
+* n
+
+    The maximum latitude in degrees (top edge of the crop area)
+* rasterForBounds
+
+    A MrGeo image whose bounds should be used as the crop bounds. This argument can be used in place of minX, minY, maxX and maxY.
+
+##### Examples:
+```
+myImage = mrgeo.load_image("my-image")
+myImage.crop(w=-93.3, s=25.0, e=-91.0, n=26.5)
+
+# Crop myimage to the bounds of myOtherImage
+myOtherImage = mrgeo.load_image("my-other-image")
+myImage.cropexact(myOtherImage)
+```
+
 ## Export Function
 Exports a MrGeo image to a local image file or files depending on command-line options selected. There are options for exporting the image as a single output file, one output file per MrGeo tile, or one output file for a group of MrGeo tiles. See the set of arguments below for the many available options.
 
 If you wish to provide a value for one of the optional arguments, you must also provider a value for all of the preceding optional arguments as well.
 
-### Syntax
+### Command Line Syntax
 ```
 export(image, output, [singleFile], [zoom], [numTiles], [mosaicSize], [format], [randomTile], [tmsNaming], [colorScale], [tileIds], [bounds], [allLevels])
 ```
-### Parameters
+##### Parameters
 * image
 
     MrGeo image to be exported
@@ -628,9 +665,61 @@ export(image, output, [singleFile], [zoom], [numTiles], [mosaicSize], [format], 
 
     When "true", it exports an image for each zoom of the MrGeo image. Note that the output name should include a "$Z" component to distinguish the various zoom outputs.
 
-### Examples:
+##### Examples:
 ```
 export([myimage])
+```
+
+### Python Syntax
+```
+image.export(name, singleFile=False, zoom=-1 numTiles=-1, mosaic=-1, format="tif", randomTiles=False, tms=False, colorscale="", tileids="", bounds="", allLevels=False, overridenodata=float('-inf'))
+```
+##### Parameters
+* image
+
+    MrGeo image to be exported
+* name
+
+    The template used for naming the output file(s). The template can include the placeholders "$X" and "$Y" which are replaced by the x/y tile coordinates, "$Z" which is replaced by the zoom level, "$LAT" and "$LON" which are replaced by the integer lat/lon values of the min latitude and min longitude of the image bounds.
+* singleFile
+
+    True if you want to export to a single file, False otherwise. When exporting to a single file, care must be taken to ensure the image you are requesting is not too large to fit into memory.
+
+* zoom
+
+    The zoom level of the MrGeo image to be exported. This will only work if you have built a pyramid for the MrGeo image. The default value of -1 means the max zoom for the image.
+* numTiles
+
+    Set a a limit on the number of tiles to export. The default is -1, meaning no limit.
+* mosaic
+
+    When specified, it exports multiple files, each of which contains N x N tiles where N is the value specified for this argument. This is useful for a large image that cannot be exported at the zoom level you desire without running out of memory and when you wish to have fewer output files that are larger. The default value is -1, meaning no mosaicing is done.
+* format
+
+    Must be "tif", "png" or "jpg". The default value is "tif".
+* randomTiles
+
+    When True, it exports random tile(s) from the input MrGeo image. The numTiles argument must be >= 1 in order to export random tiles. The default value is False.
+
+* tms
+
+    When True, the MrGeo tiles are written out in a TMS sub-directory and tile-naming format "output/Z/X/.tif" where Z is the zoom level, X is the tile's x coordinate and Y is the tile's Y coordinate. The default value is False.
+* colorScale
+
+    The name of the MrGeo color scale to use for the output image. When set to "", a default is selected depending on the number of bands in the image.
+* tileIds
+
+    A comma-separated list of TMS tile id's to be exported. This argument is not yet implemented, so it has no effect. The default value is "".
+* bounds
+
+    The bounds of the MrGeo image to export in the format "minLon, minLat, maxLon, maxLat". The default value is "", meaning the full bounds of the image.
+* allLevels
+
+    When True, it exports an image for each zoom of the MrGeo image. Note that the output name should include a "$Z" component to distinguish the various zoom outputs.
+
+##### Examples:
+```
+myImage = export()
 ```
 
 ## Fill Functions
