@@ -1018,8 +1018,8 @@ myImage2 = mrgeo.load_image("image2")
 myImage3 = mrgeo.load_image("image3")
 myImage4 = mrgeo.load_image("image4")
 
-myImage1.mosaic(myimage2)
-myImage1.mosaic(myimage2, myimage3, myimage4)
+myImage1.mosaic(myImage2)
+myImage1.mosaic(myImage2, myImage3, myImage4)
 ```
 
 ## quantiles Function
@@ -1062,7 +1062,7 @@ In the following script, the output of the map algebra script itself is a raster
 ```
 myInput = mrgeo.load_image("my-input")
 # compute exact deciles for the input image
-quantiles(10);
+myInput.quantiles(10);
 # compute estimated deciles for the input image by sampling 30 percent of the pixel values of each input tile
 # without replacement
 myInput.quantiles(10, 0.3);
@@ -1082,11 +1082,11 @@ The bounds parameters determine the geographic size of the output image. The bou
 
 RasterizePoints is a performance optimized version of RasterizeVector when the input vector data contains only point data.
 
-### Syntax
+### Command Line Syntax
 ```
 RasterizeVector(vectorInput, aggregationType, cellSize, [attribute], minX, minY, maxX, maxY)
 ```
-### Parameters
+##### Parameters
 
 * vectorInput - This is an HDFS path to a vector source (.tsv, .csv, .shp file)
 * aggregationType - The type of aggregation to use for calculating individual pixel values when those pixels overlap features from the vectorInput. See the description of this function for details.
@@ -1100,7 +1100,7 @@ RasterizeVector(vectorInput, aggregationType, cellSize, [attribute], minX, minY,
 * maxX (optional) - The right edge of the output image
 * maxY (optional) - The top edge of the output image
 
-### Examples:
+##### Examples:
 ```
 # The MASK aggregation type does not use an attribute from the features, so it must be left out
 RasterizeVector([/mrgeo/vectors/myFeatures.shp], "MASK", "15z", -92.0, 38.0, -89.0, 41.0)
@@ -1115,19 +1115,46 @@ OR
 RasterizePoints([/mrgeo/vectors/myPoints.shp], "SUM", "15z", "field1", -92.0, 38.0, -89.0, 41.0)
 ```
 
+### Python Syntax
+```
+vectorInput.rasterizevector(aggregator, cellsize, column=None)
+pointsInput.rasterizepoints(aggregator, cellsize, column=None)
+```
+##### Parameters
+
+* vectorInput - This is the vector data to be rasterized
+* aggregator - The type of aggregation to use for calculating individual pixel values when those pixels overlap features from the vectorInput. See the description section for more details on the aggregators available.
+* cellsize - Determines the pixel resolution of the output image. Specify a value in:
+  * meters, for example "30m"
+  * a specific zoom level, for example "15z"
+  * a value in degrees, for example "0.0000214577" or "0.0000214577d"
+* column - The name of the column/attribute to use for aggregation types that use the value of a specific attribute (see the description of this function for more information). For aggregation types that don't require an attribute, set this parameter to None.
+
+##### Examples:
+```
+myFeatures = mrgeo.load_vector("myFeatures.shp")
+myPoints = mrgeo.load_vector("myPoints.shp")
+# The MASK aggregation type does not use an attribute from the features, so it must be left out
+myFeatures.rasterizevector("MASK", "15z")
+
+# The SUM aggregation type requires an attribute name
+myFeatures.rasterizevector("SUM", "15z", "field1")
+myPoints.rasterizepoints("SUM", "15z", "field1")
+```
+
 ## save Function
 Saves the result of a map algebra expression to an named output. If the output already exists, it will be overwritten. This is useful for saving intermediate results during the process of running a map algebra script.
 
-### Syntax
+### Command Line Syntax
 ```
 save(input, outputName)
 ```
-### Parameters
+##### Parameters
 
 * input - The data to be persisted (typically a previously assigned variable or an expression)
 * outputName - The name where the output is to be persisted. If that name is "myoutput" for example, then you could reference that in a map algebra script as "[myoutput]" if you need to use it later.
 
-### Examples:
+##### Examples:
 
 In the following script, the output of the map algebra script itself is a raster of 0's and 1's based on whether the slope at each pixel is 0 or greater than 0. In order to save the slope computation itself, include the "save" function call.
 ```
@@ -1136,12 +1163,30 @@ save(s, "myElevationSlope");
 result = con([myElevationSlope] > 0, 1, 0);
 ```
 
+### Python Syntax
+```
+input.save(outputName)
+```
+##### Parameters
+
+* input - The data to be persisted (typically a previously assigned variable or an expression)
+* outputName - The name where the output is to be persisted. If that name is "myoutput" for example, then you could reference that in a map algebra script by loading it with a call to mrgeo.load_image or mrgeo.load_vector
+
+##### Examples:
+
+In the following script, the output of the map algebra script itself is a raster of 0's and 1's based on whether the slope at each pixel is 0 or greater than 0. In order to save the slope computation itself, include the "save" function call.
+```
+s = slope([myElevation]);
+save(s, "myElevationSlope");
+result = con(mrgeo.load_image("myElevationSlope") > 0, 1, 0);
+```
+
 ## slope Function
 Computes the slope at each pixel using elevation input data. Takes a single band raster elevation input and calculates the slope as rise over run and returns that as a single band 32-bit float raster. Slope is calculated using Horn's formula as described [here](http://www.cs.bgu.ac.il/~icbv071/Readings/1981-Horn-Hill_Shading_and_the_Reflectance_Map.pdf).
 
 If units for the output pixel values are not specified, the default units are radians.
 
-### Syntax
+### Command Line Syntax
 ```
 slope(elevationInput, [units])
 ```
@@ -1157,6 +1202,25 @@ slope(elevationInput, [units])
 ##### Examples:
 ```
 slope([myElevation], "deg");
+```
+
+### Python Syntax
+```
+elevationInput.slope(units="rad")
+```
+##### Parameters
+
+* elevationInput - The elevation data from which to compute slope
+* units (optional) - The units of the pixel values in the output
+  * "deg"
+  * "rad" (default value)
+  * "gradient"
+  * "percent"
+
+##### Examples:
+```
+myElevation = mrgeo.load_image("my-elevation")
+myElevation.slope("deg");
 ```
 
 ## directionalslope Function
@@ -1226,11 +1290,11 @@ Computes the aspect at each pixel using elevation input data. Takes a single ban
 
 If units for the output pixel values are not specified, the default units are radians.
 
-### Syntax
+### Command Line Syntax
 ```
 aspect(elevationInput, [units])
 ```
-### Parameters
+##### Parameters
 
 * elevationInput - The elevation data from which to compute slope
 * units (optional) - The units of the pixel values in the output
@@ -1238,20 +1302,38 @@ aspect(elevationInput, [units])
   * "rad"
   * "percent"
 
-### Examples:
+##### Examples:
 ```
 aspect([myElevation], "deg");
+```
+
+### Python Syntax
+```
+elevationInput.aspect(units=None)
+```
+##### Parameters
+
+* elevationInput - The elevation data from which to compute slope
+* units (optional) - The units of the pixel values in the output
+  * "deg"
+  * "rad" (default value if units = None)
+  * "percent"
+
+##### Examples:
+```
+myElevation = mrgeo.load_image("my-elevation")
+myElevation.aspect("deg");
 ```
 
 ## statistics Function
 For a set of input images, this function computes statistics for each pixel across that set of input images. For example, given three input images, you can compute the average value for each pixel across all three of those images. This is very useful for time series analysis of imagery. The output is an image that encompasses the overall bounds of all of the input images, and each output pixel contains the computed statistic for that pixel across all the input images. For any given pixel, a nodata value for that pixel in any of the inputs is ignored for the computation. For example when computing the "count" statistic across three inputs, if a pixel has nodata in one of the inputs, then the output value for that pixel will be 2.
 
-### Syntax
+### Command Line Syntax
 ```
 statistics(method, image1, image2 [, imageN ...])
 stats(method, image1, image2 [, imageN ...])
 ```
-### Parameters
+##### Parameters
 
 * method - the name of the statistic to compute - one of:
   * "count"
@@ -1264,10 +1346,38 @@ stats(method, image1, image2 [, imageN ...])
   * "sum"
 * images - input images across which to compute pixel statistics
 
-### Examples:
+##### Examples:
 ```
 stats("mean", [myImage1], [myImage2], [myImage3]);
 statistics("median", [myImage1], [myImage2], [myImage3], [myImage4]);
+```
+
+### Python Syntax
+```
+image1.statistics(method, image2 [, imageN ...])
+image1.stats(method, image2 [, imageN ...])
+```
+##### Parameters
+
+* method - the name of the statistic to compute - one of:
+  * "count"
+  * "min"
+  * "max"
+  * "mean"
+  * "median"
+  * "mode"
+  * "stddev"
+  * "sum"
+* images - input images across which to compute pixel statistics
+
+##### Examples:
+```
+myImage1 = mrgeo.load_image("my-image-1")
+myImage2 = mrgeo.load_image("my-image-2")
+myImage3 = mrgeo.load_image("my-image-3")
+myImage4 = mrgeo.load_image("my-image-4")
+myImage1.stats("mean", myImage2, myImage3);
+myImage1.statistics("median", myImage2, myImage3, myImage4);
 ```
 
 # Other Functions
