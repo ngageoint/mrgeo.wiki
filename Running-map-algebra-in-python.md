@@ -33,13 +33,15 @@ mrgeo = MrGeo()
 
 mrgeo.start()
 
-# Map Algebra code goes here...
+try:
+    # Map Algebra code goes here...
 
-elev = mrgeo.load_image("aster-30m")
-result = elev.slope(elev)
-result.save("aster-slope-30m")
+    elev = mrgeo.load_image("aster-30m")
+    result = elev.slope(elev)
+    result.save("aster-slope-30m")
 
-mrgeo.stop()
+finally:
+    mrgeo.stop()
 </pre>
 
 The map algebra syntax in python is object-oriented as shown in the above sample. An image is initially loaded by calling the MrGeo.load_image function which returns a MrGeo raster object. That object can then be used to invoke any of the raster map algebra functions (like "slope" in the above example). The raster functions also return raster objects which can be used to call other raster functions.
