@@ -511,7 +511,7 @@ result = CostDistance(srcPoint, friction, 30000);
 
 ### Python Syntax
 ```
-friction.CostDistance(maxCost, zoom, args)
+friction.costdistance(maxCost, zoom, args)
 ```
 
 ##### Parameters
@@ -520,7 +520,7 @@ friction.CostDistance(maxCost, zoom, args)
     The friction image with pixel values in cost per meter.
 * zoom
 
-    This parameter specifies the zoom level of the output raster. Use -1 to indciate the maximum zoom level of the input friction image will be used.
+    This parameter specifies the zoom level of the output raster. Use -1 to indicate the maximum zoom level of the input friction image will be used.
 * maxCost
 
     Calculate cost out to a maximum of this value. No cost limit if this parameter is not provided or assigned to a value < 0.
@@ -533,7 +533,7 @@ friction.CostDistance(maxCost, zoom, args)
 friction = mrgeo.load_image("/mrgeo/images/myfriction")
 # Uses the max zoom level of the friction surface and max cost of 30000. It specifies
 # a single source point at longitude 66.67 and latitude 34.04
-result = friction.CostDistance(30000, -1, 66.67, 34.04);
+result = friction.costdistance(30000, -1, 66.67, 34.04);
 ```
 
 ## Crop Functions
