@@ -53,6 +53,15 @@ myNewImage = myImage + 1
 
 Also be sure to run the "save" method for any results you wish to save.
 
+## The MrGeo Python Class
+
+As shown in the above sample, the MrGeo class must be instantiated to provide the context within which MrGeo executes. That class also provides the following functions:
+
+* **create_points**(lon, lat, lon, lat, ...) - where the arguments consist of pairs of longitude and latitude world coordinate pairs. The return value is a vector map op that can be passed to other map algebra functions that take vector map op arguments.
+* **ingest_image**(name, zoom, categorical) - where name is the image source path, zoom is the optional zoom level at which to ingest the image, and categorical is an optional boolean which should be True if the source image contains categorical data. The return value is a raster map op that can be passed to other map algebra functions that accept image arguments.
+* **load_image**(imageName) - where imageName is the name of an ingested MrGeo image. The return value is a raster map op that can be passed to other map algebra functions that accept image arguments.
+* **load_vector**(vectorName) - where vectorName is the name of a vector source (e.g. a shapefile, tsv file, csv file, or GeoWave data source). The return value is a vector map op that can be passed to other map algebra functions that take vector map op arguments.
+
 ## Examples
 
 In the [mrgeo-python sub-directory](https://github.com/ngageoint/mrgeo/tree/master/mrgeo-python/src/test/python) within the repo, there are several scripts that show how to make use of pymrgeo. tester.py shows a simple example of how to initialize MrGeo, load an image, run a slope operation, and cleanup MrGeo. For more complex examples, take a look at landsat.py and landsat-ndvi.py.
