@@ -13,7 +13,9 @@
 
 1. Untar the tarball into that directory.
 
-1. Define the MRGEO_HOME environment variable to point to that directory.
+1. Define the MRGEO_COMMON_HOME environment variable to point to that directory.
+
+1. Define the MRGEO_CONF_DIR environment variable to point to the conf subdirectory in that directory.
 
 1. Optionally place the MrGeo home directory in your system PATH.
 
