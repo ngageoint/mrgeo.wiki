@@ -1290,9 +1290,11 @@ Computes the aspect at each pixel using elevation input data. Takes a single ban
 
 If units for the output pixel values are not specified, the default units are radians.
 
+Aspect assigns the value of the flatValue argument to pixels that are flat. Specify NaN for flatValue if you want flat pixels to have a nodata value.
+
 ### Command Line Syntax
 ```
-aspect(elevationInput, [units])
+aspect(elevationInput, [units], [flatValue])
 ```
 ##### Parameters
 
@@ -1301,15 +1303,18 @@ aspect(elevationInput, [units])
   * "deg"
   * "rad"
   * "percent"
+* flatValue (optional) - the value to assign to pixels that are flat, default value is -1.
 
 ##### Examples:
 ```
-aspect([myElevation], "deg");
+aspect([my-elevation], "deg");
+aspect([my-elevation], "deg", 0);
+aspect([my-elevation], "deg", "NaN");
 ```
 
 ### Python Syntax
 ```
-elevationInput.aspect(units=None)
+elevationInput.aspect(units="rad",flatValue=-1.0)
 ```
 ##### Parameters
 
@@ -1318,11 +1323,12 @@ elevationInput.aspect(units=None)
   * "deg"
   * "rad" (default value if units = None)
   * "percent"
+* flatValue (optional) - the value to assign to pixels that are flat, default value is -1.
 
 ##### Examples:
 ```
 myElevation = mrgeo.load_image("my-elevation")
-myElevation.aspect("deg");
+myElevation.aspect(units="deg", flatValue=float("nan"))
 ```
 
 ## statistics Function
