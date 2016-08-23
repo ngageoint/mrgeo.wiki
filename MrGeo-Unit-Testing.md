@@ -79,14 +79,13 @@ private SequenceFile.Reader makeReader(FileSystem fs, Path path, Configuration c
     return new SequenceFile.Reader(fs, path, config);
 }
 ```
-and then use Mockito's spy functionality to mock the makeReader method only on the class under test
+and then use Mockito's spy functionallity to mock the makeReader method only on the class under test
 ``` sh
 // Instance under test
 HdfsMrsPyramidRecordReader subject = new HdfsMrsPyramidRecordReader();
 HdfsMrsPyramidRecordReader spySubject = spy(subject);
 doReturn(mockReader).when(spySubject).makeReader(fs, path, config);
 ```
-When using a spy, it is important to note that the return value is eagerly evaluated.  That is to say that the actual return value will be determined at the time the statement is executed, as opposed to when it is called.  As a result, while a mock instance may be returned, that mock instance must be complete before the doReturn.  In practice this is often achieved simply by completing the creation of your mocks (including the mock behavior) prior to creating a spy which will return those mocks.
 
 Another option is to delegate creation to a Factory instance and then inject the factory instance via a package visible constructor used for testing.  We create a default factory instance in our original constructor.
 ```sh
@@ -101,7 +100,7 @@ public HdfsMrsPyramidRecordReader(ReaderFactory readerFactory) {
 this.reader = readerFactory.createReader(fs, path, config);
 ```
 
-Modifying code in this way to support testing might seem like a bad idea, but the prevailing thought is that design for testing is often good design for the code.  For example, injecting instances as opposed to creating them directly can be useful if we want to manage creation of those instances externally (i.e. pooling, singleton) or if we want to extend the class to add behavior or instrumentation. 
+Modifying code in this way to support teting might seem like a bad idea, but the prevailing thought is that design for testing is often good design for the code.  For example, injecting instances as opposed to creating them directly can be useful if we want to manage creation of those instances externally (i.e. pooling, singleton) or if we want to extend the class to add behavior or instrumentation. 
 
 The next challenge arises from the API for the SequenceFile.Reader class.  This class has a next(key, value) method that writes the next key and value found in the file to the key and value.  Providing side effects such as this is not possible by simply specifying the return value.  Fortunately Mockito allows us to implement complex behavior on method invocation through it's Answer class.  Mockito allows the developer to provide a custom implementation of the Answer class that is created when the mock behavior is defined.  The same instance of this class will then be used for all subsequent invocations on that mock instance.  In our mock implementation, we would like to be able to specify an array of keys and values as shown in our Builder example above and have the reader iterate over them with each call to next.  The following code snippet shows how this might be accomplished.
 ```sh
@@ -141,41 +140,83 @@ public SequenceFile.Reader build() throws IOException {
 ```
 By utilizing the Answer capability, we are able to keep and increment an index into the arrays of keys and values.  We are also able to write the data from the array elements to the arguments passed in to the call to next.
 
-When we think of testing a unit, we often think of exercising the functions of the unit by passing in known test values and verifying the result is as expected.  However, there are times where we need to verify the behavior of the unit by observing it's interactions with external units.  We have already shown how to mock external units to achieve reliable behavior, but confirming the data passed to external units is consistent with our expectations based on our input and mock behavior can be another tool in verifying the proper behavior of the unit under test.  This is especially true when verifying functions that do not return a value.  Mockito provides a method verify() that can be used on a mock or a spy to confirm that the method was called or not called with specific parameters.  As an example, consider the following method:
-```sh
-public void write(WritableComparable<?> key, Writable value)
-        throws IOException
-    {
-      // there may ba a case or two where an extended TileIdWritable is written as the key
-      // (buildpyramid does it).  So we strip out any of that information when we write the
-      // actual key.
-      if (key instanceof TileIdWritable)
-      {
-        tileid.set(((TileIdWritable)key).get());
-        out.append(tileid, value);
-      }
-      else
-      {
-        out.append(key, value);
-      }
+### MapOp Testing
+Testing of MrGeo map operations requires creating instances of RDDs and MapOp subclasses.  The Spark RDD is the fundamental operand for all operations.   As such nearly all of it's capability would need to be mocked in order to test map operations.  This is not practical, not is it good practice to mock out so much of an external object.  For testing of MapOps, we need to rely on the ability to run Spark in a local context.  When Spark is run in a local context, the parallelize method can be used to create an RDD from a collection of items (most ofter TileId, Raster pairs) in MrGeo.  These pairs can be prepopulated with any test data needed, run through the mapop under test and the resulting RDD can be analyzed for the expected transformation.  In order to avoid writing the code to setup and verify the results of the test for each test, the RasterMapOpTestSupport and RasterMapOpTestVerifySupport scala traits have been created.  RasterMapOpSupport contains functions for creating RasterMapOps with either a specified value for each band, or optionally using a supplied raster generator function to create the raster.  RasterMapOpVerifySupport extends RasterMapOpSupport and adds several function for verifying rasters that can use a supplied verification function for each tile.  It also includes functions for verifying that a raster is unchanged and for verifying that a raster has no data outside of some bounds and constant value within the bounds.  These traits can be mixed in with a scala TestSuite to provide the functions to the suite for creating and verifying test data.
+
+Creating a basic RasterMapOp to use as input requires only the tileIds, zoom level, and tile size, although their are optional arguments to ovveride the default nodata value for each band, the initial sample value for each band, and the function used to generate the Raster.
+```
+val tileIds: Array[Long] = Array(11, 12, 19, 20)
+val zoomLevel = 3
+val tileSize = 512
+inputRaster = createRasterMapOp(tileIds, zoomLevel, tileSize)
+```  
+
+Behind the scenes this creates a local SparkContext, creates a raster for each tile, uses the parallelize method on the tile raster pairs to generate an RDD, and then creates a RasterMapOp instance wrapping that RDD.  This RasterMapOp can them be used as input to another mapop
+
+```
+it should "keep all tiles when the bounds includes all tiles" in {
+    subject = CropMapOp.create(inputRaster, -44.0, -44.0, 44.0, 44.0).asInstanceOf[RasterMapOp]
+    subject.execute(subject.context())
+    val transformedRDD = subject.rdd().get
+    assertResult(4) {
+      transformedRDD.count
     }
+    verifyRastersAreUnchanged(transformedRDD, tileIds)
+  }
+``` 
+The resulting RDD can be obtianed and then passed to a verify method to verify the expected results.  For most mapops, a custom verification function will need to be used in conjuction with the verifyRasters function on RasterMapOpVerifySupport as shown in the following example.  In this example the same verification function is used for each tile.  The verifyRasters function has an optional argument that defaults to true that will cause it to fail the test if a tile is associated with a verifier, but not found in the RDD.  
 ```
-In this case, we identify two branches that should be verified.  The first is where key is an instance of TileIdWritable, and the second where it is not.  Let's look at the second branch first. We simply need to verify that the output writer's append() function is called with the same key and value passed in to the method.  The following code accomplishes this.
-```sh
-WritableComparable testKey =  mock(WritableComparable.class);
-Writable testValue = mock(Writable.class);
-writer.write(testKey, testValue);
-verify(mockWriter, atLeastOnce()).append(testKey, testValue);
+val verifier: RasterVerifier = verifyRastersAreTheSame(generatedRasters.values.head) _
+val verifiers = tileIds.map(t => (t, verifier)).toMap
+verifyRasters(rdd, verifiers)
 ```
-In this case, the writer object is an instance of the class under test.  This mocks a WriteableComparable key and Writable value to easily create concrete instances of these interfaces that we can use to verify that the same instance is passed to the output writer.  The first branch is a little more complicated.  What we really want to do is verify that the tileId value is copied to a new TileIdWritable instance.  The best way to do this is through a verify with argument capture.
-```sh
-TileIdWritable tileId = new TileIdWritable(1L);
-RasterWritable raster = new RasterWritable();
-ArgumentCaptor keyParamCaptor = ArgumentCaptor.forClass(TileIdWritable.class);
-ArgumentCaptor valueParamCaptor = ArgumentCaptor.forClass(RasterWritable.class);
-writer.write(tileId, raster);
-verify(mockWriter, atLeastOnce()).append((TileIdWritable) keyParamCaptor.capture(),
-                                         (RasterWritable)valueParamCaptor.capture());
-Assert.assertEquals(tileId.get(), ((TileIdWritable)keyParamCaptor.getValue()).get());
+Verifiers can make use of RasterMapOpTestVerifySupport's forEachSampleInRaster function to apply the verification function to each sample.
 ```
-Using argument capture, we can capture the actual arguments in the invocation and then test the values of those arguments for any condition needed to verify the behavior of the unit under test, including it's interactions with external units.
+forEachSampleInRaster(actual, (b, x, y, sample) => {
+    Assertions.assertResult(expected.getSample(x, y, b), s"Sample at x: $x y: $y band: $b") {sample}
+})
+```
+Some tests may require a second mapop to be used as input to a mapop, such as the Crop mapop that can take another RastermapOp to use for the crop bounds.  The createRasterMapOpWithBounds function can be used to create a raster with explicit bounds.  The createRasterMapOp functions can be called multiple times, but they will reuse the existing SaprkContext if one is avaialble.
+```
+it should "be able to use the bounds of another Raster as the bounds for cropping" in {
+    // Create a new raster map op.  
+    val rasterMapOpForBounds = createRasterMapOpWithBounds(tileIds = tileIds, zoomLevel = 3, tileSize = 512,
+                                                           bounds = new Bounds(10.0, 10.0, 35.0, 35.0))
+    subject = CropMapOp.create(inputRaster, rasterMapOpForBounds).asInstanceOf[RasterMapOp]
+    subject.execute(subject.context())
+    val transformedRDD = subject.rdd().get
+    assertResult(1) {
+      transformedRDD.count
+    }
+    verifyRastersAreUnchanged(transformedRDD, Array(20))
+  }
+```
+Speaking of context, it is important to clean up the context after test using RasterMapOpTestSupport.stopSparkContext.  This is becasue an error will be thrown if creating a SparkContext while there is an active one inside the JVM.
+
+### Python MapOp Testing
+It is recommended to do full coverage testing for Mapops in Scala.  However, given that the python mapops are generated from the scala mapops, it is a good idea to verify the python interface, especially when making any changes to the mapops create methods.  It is only neccessary to test a single case for each interface to confirm that the mapop generated correctly, though the correct passing of all arguments including optional ones should be verified.  To minimize the number of variables in the testing, the PythonGateway can be run within the same VM, using a local Spark context.  It is also possible to make use of the functions in the RasterMapOpTestSupport trait, through the StandaloneRasterMapOpTestSupport class.  For convenience, the interface to this class has been wrapped in a rastermapOptestsupport Python class.  This class is used in much the same way as the Scala test support as the following example shows.
+```
+def test_crop_with_explicit_bounds(self):
+    cropresult = self._inputRaster.crop(w=-44.0, s=-44.0, e=44.0, n=44.0)
+    croppedRDD = self._rasterMapOpTestSupport.getRDD(cropresult)
+    count =  croppedRDD.count()
+    self.assertEqual(4, count)
+    self._rasterMapOpTestSupport.verifyRastersAreUnchanged(croppedRDD, [11, 12, 19, 20])
+```
+The key difference is that the SparkContext is managed externally when using the python test support classes.  This should be done in the setup method for the test:
+```
+ def setUp(self):       
+    mrgeo = MrGeo()
+    # Get the JVM.  This will create the gateway
+    self._jvm = mrgeo._get_jvm()
+    self._createSparkContext()
+    mrgeo.usedebug()
+    mrgeo.start(self._sparkContext)
+    self._mrgeo = mrgeo
+    rasterMapOpTestSupport = RasterMapOpTestSupport(self._mrgeo)
+    rasterMapOpTestSupport.useSparkContext(self._sparkContext)
+    self._rasterMapOpTestSupport = rasterMapOpTestSupport
+    self.createDefaultRaster()
+```
+The order of operations is important.  The SparkContext must be created before the gateway is started and the context should be passed to the mrgeo.start method to prevent MrGeo from foking a new process.  Mrgeo.start must be called before calling any methods on rastermapoptestsupport and the context must be set on rastermapoptestsupport before calling any other methods.      
+

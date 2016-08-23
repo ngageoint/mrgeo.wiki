@@ -11,6 +11,7 @@
     * [[Running map algebra in Python|Running-map-algebra-in-python]]
     * [[Web Services REST API|Web-Services-REST-API]]
     * [[MrGeo Unit Testing|MrGeo Unit Testing]]
+    * [[Encrypted Configuration|PropertyEncryption]]
 - Concepts
   * [[MrsPyramid|MrsPyramid-Format]]
   * [[TMS Tiles Chart|TMS-Tiles-Chart]]
