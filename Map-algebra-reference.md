@@ -5,12 +5,14 @@ __Quick Links__
 * [Raster Comparison Operations](#raster-comparison-operations)
 * [Logical Raster Operations](#logical-raster-operations)
 * [Raster Functions](#raster-functions)
+  * [aspect](#aspect-function)
   * [bandcombine](#bandcombine-function)
   * [bandextract](#bandextract-function)
   * [con](#con-function)
   * [convert](#convert-function)
   * [CostDistance](#costdistance-function)
   * [crop](#crop-functions)
+  * [directionalslope](#directionalslope-function)
   * [export](#export-function)
   * [fill](#fill-functions)
   * [focalStat](#focalstat-function)
@@ -21,7 +23,6 @@ __Quick Links__
   * [RasterizeVector](#rasterizevector-and-rasterizepoints-functions)
   * [save](#save-function)
   * [slope](#slope-function)
-  * [aspect](#aspect-function)
   * [statistics](#statistics-function)
 * [Other Functions](#other-functions)
   * [LeastCostPath](#leastcostpath-function)
@@ -205,37 +206,62 @@ This section describes map algebra functions that produce raster output. The inp
 ## bandcombine Function
 Takes two or more arguments and produces a multi-band output image where the bands are numbered according to the order they are listed in the arguments. The output image will have one band for each input image.
 
-### Syntax
+### Command Line Syntax
 ```
 bandcombine(image1, image2, [image3, ...])
 ```
 
-### Parameters
+##### Parameters
 * image1
 
     Becomes band 1 of the output image
-* image1
+* image2
 
     Becomes band 2 of the output image
 * image3
 
     Becomes band 3 of the output image
 
-### Examples:
+##### Examples:
 ```
 # With landsat bands for a scene ingested, the following will produce a 3-band true color image
 bandcombine([landsat8-image-b4], [landsat8-image-b3, [landsat8-image-b2])
 ```
 
+### Python Syntax
+```
+image1.bandcombine(image2, [image3, ...])
+```
+
+##### Parameters
+* image1
+
+    Becomes band 1 of the output image
+* image2
+
+    Becomes band 2 of the output image
+* image3
+
+    Becomes band 3 of the output image
+
+##### Examples:
+```
+# With landsat bands for a scene ingested, the following will produce a 3-band true color image
+b4 = mrgeo.load_image("landsat8-image-b4")
+b3 = mrgeo.load_image("landsat8-image-b3")
+b2 = mrgeo.load_image("landsat8-image-b2")
+b4.bandcombine(b3, b2)
+```
+
 ## bandextract Function
 Extracts a single band from a multi-band image.
 
-### Syntax
+### Command Line Syntax
 ```
 bandextract(image, bandNum)
 ```
 
-### Parameters
+##### Parameters
 * image
 
     The multi-band image from which to extract a band
@@ -243,16 +269,36 @@ bandextract(image, bandNum)
 
     The number of the band to extract where the first band is 1
 
-### Examples:
+##### Examples:
 ```
 # Extract the green band from an RGB image
 bandextract([my-rgb-image], 2)
 ```
 
+### Python Syntax
+```
+image.bandextract(band=1)
+```
+
+##### Parameters
+* image
+
+    The multi-band image from which to extract a band
+* bandNum
+
+    The number of the band to extract where the first band is 1
+
+##### Examples:
+```
+# Extract the green band from an RGB image
+image = mrgeo.load_image("my-rgb-image")
+image.bandextract(2)
+```
+
 ## con Function
 Sets the output value of each pixel based on a condition and assignment expressions passed to the function. This is roughly equivalent an if/then/else type of assignment. It can also be called as an if/then/else if/then/else expression with any number of "else if" expressions. The output type will be the most specific data type of all of the input images used in the expressions passed to this operation.
 
-### Syntax
+### Command Line Syntax
 ```
 # Use con like an if/then/else
 #
@@ -270,18 +316,18 @@ con(condition, trueAssignment, falseAssignment)
 con(condition1, trueAssignment1, condition2, trueAssignment2, falseAssignment)
 ```
 
-### Parameters
+##### Parameters
 * condition
 
     Boolean image expression to evaluate
 * trueAssignment
 
-    The value to assign to the output pixel if condition evaluates to true for the input pixel. A raster expression can be used here
+    The value to assign to the output pixel if condition evaluates to true for the input pixel. A raster expression or a constant can be used here
 * falseAssignment
 
-    The value to assign to the output pixel if condition evaluates to false for the input pixel. A raster expression can be used here.
+    The value to assign to the output pixel if condition evaluates to false for the input pixel. A raster expression or a constant can be used here.
 
-### Examples:
+##### Examples:
 ```
 # if the source pixel is less than 100, set the output pixel to 0, otherwise set it to 1.
 # Note that if any pixel value in myImage is nodata, the output pixel will be nodata
@@ -291,6 +337,58 @@ con([myimage] < 100.0, 0, 1)
 # 200, set it to 1, otherwise set it to 1.
 # Note that if any pixel value in myImage is nodata, the output pixel will be nodata
 con([myimage] < 100.0, 0, [myimage] < 200.0, 1, 2)
+```
+
+### Python Syntax
+```
+# Use con like an if/then/else with constants for both "if" and "else"
+#
+# if (condition)
+# then result = positiveConst
+# else result = negativeConst
+condition.con(positiveConst, negativeConst)
+
+# Use con like an if/then/elseif/then/else with a combination of rasters and constants
+# if (condition1)
+# then result = image
+# else if (condition2)
+# then result = positiveRaster
+# else result = negativeRaster
+condition1.con(image, condition2, positiveRaster, negativeRaster)
+```
+
+##### Parameters
+* condition
+
+    Boolean image expression to evaluate
+* positiveConst
+
+    The constant value to assign to the output pixel if condition evaluates to true for the input pixel. This cannot be used in conjunction with positiveRaster.
+* positiveRaster
+
+    The raster whose pixel value is assigned to assign to the output pixel if condition evaluates to true for the input pixel. This cannot be used in conjunction with positiveConst.
+* negativeConst
+
+    The constant value to assign to the output pixel if condition evaluates to false for the input pixel. This cannot be used in conjunction with negativeRaster.
+* negativeRaster
+
+    The raster whose pixel value is assigned to assign to the output pixel if condition evaluates to false for the input pixel. This cannot be used in conjunction with negativeConst.
+
+The caller is required to specify both a positive value (positiveConst or positiveRaster) and a negative value (negativeConst or negativeRaster).
+
+##### Examples:
+```
+# if the source pixel is less than 100, set the output pixel to 0, otherwise set it to 1.
+# Note that if any pixel value in myImage is nodata, the output pixel will be nodata
+condition = ([myimage] < 100.0)
+condition.con(0, 1)
+
+# if the source pixel is less than 100, set the output pixel to 0, else if it's less than
+# 200, set it to 1, otherwise set it to 1.
+# Note that if any pixel value in myImage is nodata, the output pixel will be nodata
+condition1 = ([myimage] < 100.0)
+condition2 = ([myimage] < 200.0)
+condition1.con(0, condition2, 1, 2)
 ```
 
 ## convert Function
@@ -312,11 +410,11 @@ The following tables shows the min and max allowable values and nodata value for
 | "float32" | -3.4028235E38 | 3.4028235E38 | NaN |
 | "float64" | -1.7976931348623157E308 | 1.7976931348623157E308 | NaN |
 
-### Syntax
+### Command Line Syntax
 ```
 convert(input, toType, conversionMethod)
 ```
-### Parameters
+##### Parameters
 
 * input - The source image to be converted to a different data type
 * toType - one of:
@@ -330,56 +428,79 @@ convert(input, toType, conversionMethod)
   * "mod"
   * "fit"
 
-### Examples:
+##### Examples:
 
 ```
 # convert a float32 image to an int image using modulo on the source values
 s = convert([myFloatImage], "int", "mod");
 
 # convert a short image to a float image - defaults to "truncate" which in this case retains
-# all of the source value
+# all of the source values
 s = convert([myShortImage], "float32")
+```
+
+### Python Syntax
+```
+image.convert(toType, conversionMethod="truncate")
+```
+##### Parameters
+
+* image - The source image to be converted to a different data type
+* toType - one of:
+  * "byte"
+  * "short"
+  * "int"
+  * "float32"
+  * "float64"
+* conversionMethod - one of:
+  * "truncate" (default value when this parameter is omitted)
+  * "mod"
+  * "fit"
+
+##### Examples:
+
+```
+# convert a float32 image to an int image using modulo on the source values
+s = myFloatImage.convert("int", "mod");
+
+# convert a short image to a float image - defaults to "truncate" which in this case retains
+# all of the source values
+s = myShortImage.convert("float32")
 ```
 
 ## CostDistance Function
 
-CostDistance calculates the cost starting from a source point to all other accessible pixels given the friction surface and a maxCost parameter. The following rules apply:
+CostDistance calculates the cost starting from one or more source points to all other accessible pixels given the friction surface and a maxCost parameter. The following rules apply:
 
  * Any null or negative value in the friction surface is considered impassible
- * The cost raster is assumed to be cost per meter not cost per pixel.
+ * The cost raster is assumed to be cost per meter not cost per pixel (e.g. seconds per meter).
 
-Cost Distance uses queen's movement (cost can be calculated to any of a pixel's eight neighbors). To calculate the cost of a destination pixel given a source pixel the following steps are applied:
+Each of the source points is translated to its corresponding pixel in the friction surface, and the algorithm begins with those source pixels. For all the pixels in the processing queue, it computes the cost to traverse to all eight neighbor pixels. If the new cost computed for any neighbor pixel is smaller than the currently stored cost for that neighbor pixel, then it changes the cost to that pixel and adds that neighbor pixel to the processing queue. This continues until there are no more pixels in the processing queue. Note also that if maxCost >= 0, it will stop processing neighbors once the cost to the neighbor exceeds the maxCost value.
 
- * The friction surface is transformed from a one band friction in cost per meter to a 2 band surface where the first band is cost per pixel in width (longitude) and the second band is cost per pixel in height (latitude). When used with the following process it results in an approximate result for the diagonal calculations.
+When the provided friction surface is single band, the same friction value is used when computing the cost to  all eight neighbors. When using an 8-band friction surface, it uses the value from the appropriate band based on the direction of travel to each neighbor pixel. The first band of the friction surface is the "up" direction, and they are numbered clockwise from there. So band 1 is up, band 2 is up and to the right, band 3 is to the right, etc...
 
- * The transformed friction surface is then used to calculate the cost between two pixels in the following ways:
+The [slope](#slope-function) and [directionalslope](#directionalslope-function) map algebra functions may be useful when computing friction surfaces. For directional friction surfaces, running raster math against it will execute in each of the bands. This makes the map algebra for computing a directional friction surface easy when the same computation is required in each direction. If different calculations are required for each band, use [bandextract](#bandextract-function) to split apart a directional slope, then run the required map algebra on each individual band, and lastly recombine the individual bands into a directional friction surface using [bandcombine](#bandcombine-function).
 
+### Command Line Syntax
 ```
-    fhs = source friction horizontal + destination friction horizontal
-    fvs = source friction vertical + destination friction vertical
-    destination cost = source cost + sqrt(fhs * fhs + fvs * fvs) / 2
-```
-
-### Syntax
-```
-CostDistance(sourcePoint, [zoomLevel], friction, [maxCost])
+CostDistance(sourcePoints, [zoomLevel], friction, [maxCost])
 ```
 
-### Parameters
-* sourcePoint
+##### Parameters
+* sourcePoints
 
-    Specifies the point from which the cost distance is calculated. This must be an InlineCsv function call - see the example as well as the description of InlineCsv for more information
+    Specifies the points from which the cost distance is calculated. This can be any vector data source of points (e.g. InlineCsv, shapefile, GeoWave).
 * zoomLevel
 
     This optional parameter specifies the zoom level of the output raster. If not specified, the maximum zoom level of the input friction image will be used.
 * friction
 
-    The friction image with pixel values in cost per meter.
+    The friction image with pixel values in cost per meter (e.g. seconds per meter)
 * maxCost
 
     Calculate cost out to a maximum of this value. No cost limit if this parameter is not provided or assigned to a value < 0.
 
-### Examples:
+##### Examples:
 ```
 # Define the starting point for cost distance using InlineCsv
 srcPoint = InlineCsv("GEOMETRY", "'POINT(66.67 34.04)'");
@@ -388,19 +509,46 @@ friction = [/mrgeo/images/myfriction];
 result = CostDistance(srcPoint, friction, 30000);
 ```
 
+### Python Syntax
+```
+friction.costdistance(maxCost, zoom, args)
+```
+
+##### Parameters
+* friction
+
+    The friction image with pixel values in cost per meter.
+* zoom
+
+    This parameter specifies the zoom level of the output raster. Use -1 to indicate the maximum zoom level of the input friction image will be used.
+* maxCost
+
+    Calculate cost out to a maximum of this value. No cost limit if this parameter is not provided or assigned to a value < 0.
+* args
+
+    A variable argument list of longitude/latitude pairs of the point(s) from which the cost distance is calculated. See examples below.
+
+##### Examples:
+```
+friction = mrgeo.load_image("/mrgeo/images/myfriction")
+# Uses the max zoom level of the friction surface and max cost of 30000. It specifies
+# a single source point at longitude 66.67 and latitude 34.04
+result = friction.costdistance(30000, -1, 66.67, 34.04);
+```
+
 ## Crop Functions
 Crops the size of the input raster either to tile bounds or to exact bounds. An exact crop will fill the tiles at the edges of the cropped area with nodata values for any pixels within those tiles that are outside the specified crop boundaries. A regular crop will not assign nodata values to the pixels outside of the crop boundaries. If the crop bounds are larger than the actual image bounds, the resulting image will be expanded with tiles containing nodata values. Note that the "fill" raster function is more suitable to use in cases where you're not actually cropping the input image on any side, but instead expanding the image.
 
 The caller can either pass the bounds values explicitly using minX, minY, maxX and maxY or pass another raster whose bounds are used for the crop area.
 
-### Syntax
+### Command Line Syntax
 ```
 crop(image, minX, minY, maxX, maxY)
 crop(image, cropToImage)
 cropexact(image, minX, minY, maxX, maxY)
 cropexact(image, cropToImage)
 ```
-### Parameters
+##### Parameters
 * image
 
     MrGeo image to be cropped
@@ -420,7 +568,7 @@ cropexact(image, cropToImage)
 
     A MrGeo image whose bounds should be used as the crop bounds. This argument can be used in place of minX, minY, maxX and maxY.
 
-### Examples:
+##### Examples:
 ```
 crop([myimage], -93.3, 25.0, -91.0, 26.5)
 
@@ -428,16 +576,53 @@ crop([myimage], -93.3, 25.0, -91.0, 26.5)
 crop([myimage], [myOtherImage])
 ```
 
+### Python Syntax
+```
+image.crop(rasterForBounds=None, w=None, s=None, e=None, n=None)
+image.cropexact(rasterForBounds=None, w=None, s=None, e=None, n=None)
+```
+##### Parameters
+The caller must pass either rasterForBounds (leaving w, s, e, and n set to None) or set w, s, e, and n and set rasterForBounds to None.
+
+* image
+
+    MrGeo image to be cropped.
+
+* w
+    The minimum longitude in degrees (left edge of the crop area). When setting this, also set s, e, and n and set rasterForBounds = None.
+* s
+
+    The minimum latitude in degrees (bottom edge of the crop area)
+* e
+
+    The maximum longitude in degrees (right edge of the crop area)
+* n
+
+    The maximum latitude in degrees (top edge of the crop area)
+* rasterForBounds
+
+    A MrGeo image whose bounds should be used as the crop bounds. This argument can be used in place of minX, minY, maxX and maxY.
+
+##### Examples:
+```
+myImage = mrgeo.load_image("my-image")
+myImage.crop(w=-93.3, s=25.0, e=-91.0, n=26.5)
+
+# Crop myimage to the bounds of myOtherImage
+myOtherImage = mrgeo.load_image("my-other-image")
+myImage.cropexact(myOtherImage)
+```
+
 ## Export Function
 Exports a MrGeo image to a local image file or files depending on command-line options selected. There are options for exporting the image as a single output file, one output file per MrGeo tile, or one output file for a group of MrGeo tiles. See the set of arguments below for the many available options.
 
 If you wish to provide a value for one of the optional arguments, you must also provider a value for all of the preceding optional arguments as well.
 
-### Syntax
+### Command Line Syntax
 ```
 export(image, output, [singleFile], [zoom], [numTiles], [mosaicSize], [format], [randomTile], [tmsNaming], [colorScale], [tileIds], [bounds], [allLevels])
 ```
-### Parameters
+##### Parameters
 * image
 
     MrGeo image to be exported
@@ -448,28 +633,80 @@ export(image, output, [singleFile], [zoom], [numTiles], [mosaicSize], [format], 
 
     true if you want to export to a single file, false otherwise. When exporting to a single file, care must be taken to ensure the image you are requesting is not too large to fit into memory. This value is false by default.
 
-* zoom
+* zoom (optional)
 
     The zoom level of the MrGeo image to be exported. This will only work if you have built a pyramid for the MrGeo image. The default is -1, meaning the max zoom for the image.
+* numTiles (optional)
+
+    Set a a limit on the number of tiles to export. The default is -1, meaning no limit.
+* mosaicSize (optional)
+
+    When specified, it exports multiple files, each of which contains N x N tiles where N is the value specified for this argument. This is useful for a large image that cannot be exported at the zoom level you desire without running out of memory and when you wish to have fewer output files that are larger. The default value is -1, meaning no mosaicing is done.
+* format (optional)
+
+    Must be "tif", "png" or "jpg". The default value is "tif".
+* randomTile (optional)
+
+    When "true", it exports random tile(s) from the input MrGeo image. The numTiles argument must be >= 1 in order to export random tiles. The default value is "false".
+
+* tmsNaming (optional)
+
+    When "true" the MrGeo tiles are written out in a TMS sub-directory and tile-naming format "output/Z/X/.tif" where Z is the zoom level, X is the tile's x coordinate and Y is the tile's Y coordinate. The default value is "false".
+* colorScale (optional)
+
+    The name of the MrGeo color scale to use for the output image.
+* tileIds (optional)
+
+    A comma-separated list of TMS tile id's to be exported. This argument is not yet implemented, so it has no effect. The default value is "".
+* bounds (optional)
+
+    The bounds of the MrGeo image to export in the format "minLon, minLat, maxLon, maxLat". The default value is "", meaning the full bounds of the image.
+* allLevels (optional)
+
+    When "true", it exports an image for each zoom of the MrGeo image. Note that the output name should include a "$Z" component to distinguish the various zoom outputs.
+
+##### Examples:
+```
+export([myimage])
+```
+
+### Python Syntax
+```
+image.export(name, singleFile=False, zoom=-1 numTiles=-1, mosaic=-1, format="tif", randomTiles=False, tms=False, colorscale="", tileids="", bounds="", allLevels=False, overridenodata=float('-inf'))
+```
+##### Parameters
+* image
+
+    MrGeo image to be exported
+* name
+
+    The template used for naming the output file(s). The template can include the placeholders "$X" and "$Y" which are replaced by the x/y tile coordinates, "$Z" which is replaced by the zoom level, "$LAT" and "$LON" which are replaced by the integer lat/lon values of the min latitude and min longitude of the image bounds.
+* singleFile
+
+    True if you want to export to a single file, False otherwise. When exporting to a single file, care must be taken to ensure the image you are requesting is not too large to fit into memory.
+
+* zoom
+
+    The zoom level of the MrGeo image to be exported. This will only work if you have built a pyramid for the MrGeo image. The default value of -1 means the max zoom for the image.
 * numTiles
 
     Set a a limit on the number of tiles to export. The default is -1, meaning no limit.
-* mosaicSize
+* mosaic
 
     When specified, it exports multiple files, each of which contains N x N tiles where N is the value specified for this argument. This is useful for a large image that cannot be exported at the zoom level you desire without running out of memory and when you wish to have fewer output files that are larger. The default value is -1, meaning no mosaicing is done.
 * format
 
     Must be "tif", "png" or "jpg". The default value is "tif".
-* randomTile
+* randomTiles
 
-    When "true", it exports random tile(s) from the input MrGeo image. The numTiles argument must be >= 1 in order to export random tiles. The default value is "false".
+    When True, it exports random tile(s) from the input MrGeo image. The numTiles argument must be >= 1 in order to export random tiles. The default value is False.
 
-* tmsNaming
+* tms
 
-    When "true" the MrGeo tiles are written out in a TMS sub-directory and tile-naming format "output/Z/X/.tif" where Z is the zoom level, X is the tile's x coordinate and Y is the tile's Y coordinate. The default value is "false".
+    When True, the MrGeo tiles are written out in a TMS sub-directory and tile-naming format "output/Z/X/.tif" where Z is the zoom level, X is the tile's x coordinate and Y is the tile's Y coordinate. The default value is False.
 * colorScale
 
-    The name of the MrGeo color scale to use for the output image.
+    The name of the MrGeo color scale to use for the output image. When set to "", a default is selected depending on the number of bands in the image.
 * tileIds
 
     A comma-separated list of TMS tile id's to be exported. This argument is not yet implemented, so it has no effect. The default value is "".
@@ -478,11 +715,11 @@ export(image, output, [singleFile], [zoom], [numTiles], [mosaicSize], [format], 
     The bounds of the MrGeo image to export in the format "minLon, minLat, maxLon, maxLat". The default value is "", meaning the full bounds of the image.
 * allLevels
 
-    When "true", it exports an image for each zoom of the MrGeo image. Note that the output name should include a "$Z" component to distinguish the various zoom outputs.
+    When True, it exports an image for each zoom of the MrGeo image. Note that the output name should include a "$Z" component to distinguish the various zoom outputs.
 
-### Examples:
+##### Examples:
 ```
-export([myimage])
+myImage = export()
 ```
 
 ## Fill Functions
@@ -492,13 +729,13 @@ When "fill" is called, the output image retains the same bounds as the input ima
 
 The caller can either pass the bounds values explicitly using minX, minY, maxX and maxY or pass another raster whose bounds are used for the crop area.
 
-### Syntax
+### Command Line Syntax
 ```
 fill(image, fillValue)
 fillbounds(image, fillValue, minX, minY, maxX, maxY)
 fillbounds(image, fillValue, cropToImage)
 ```
-### Parameters
+##### Parameters
 * image
 
     MrGeo image to be filled
@@ -521,7 +758,7 @@ fillbounds(image, fillValue, cropToImage)
 
     A MrGeo image whose bounds should be used as the crop bounds. This argument can be used in place of minX, minY, maxX and maxY.
 
-### Examples:
+##### Examples:
 ```
 # Keep the original input image's bounds and just replace nodata values with 0.0
 fill([myimage], 0.0)
@@ -532,6 +769,50 @@ fillbounds([myimage], 0.0, -91.0, 23.0, -88.0, 26.0)
 # Change the bounds for the new image to match the bounds of myOtherImage, and replace nodata
 # values with 0.0. Use FAST fill type
 fillbounds([myimage], 0.0, [myOtherImage])
+```
+
+### Python Syntax
+```
+image.fill(constFill=None, fillRaster=None)
+image.fillbounds(constFill=None, boundsRaster=None, fillRaster=None, w=None, s=None, e=None, n=None)
+```
+##### Parameters
+* image
+
+    MrGeo image to be filled
+* constValue
+
+    The value with which to replace nodata pixel values
+* cropToImage
+
+    A MrGeo image whose bounds should be used as the crop bounds. This argument can be used in place of w, s, e and n.
+* w
+
+    The minimum longitude in degrees (west edge of the bounds)
+* s
+
+    The minimum latitude in degrees (south edge of the bounds)
+* e
+
+    The maximum longitude in degrees (east edge of the bounds)
+* n
+
+    The maximum latitude in degrees (north edge of the bounds)
+
+##### Examples:
+```
+myImage = mrgeo.load_image("my-image")
+
+# Keep the original input image's bounds and just replace nodata values with 0.0
+myImage.fill(constValue=0.0)
+
+# Change the bounds for the new image, and replace nodata values with 0.0. Use FAST fill type
+myImage.fillbounds(constValue=0.0, w=-91.0, s=23.0, e=-88.0, n=26.0)
+
+# Change the bounds for the new image to match the bounds of myOtherImage, and replace nodata
+# values with 0.0. Use FAST fill type
+moOtherImage = mrgeo.load_image("my-other-image")
+myImage.fillbounds(constValue=0.0, fillRaster=myOtherImage)
 ```
 
 ## focalStat Function
@@ -576,11 +857,11 @@ When the neighborhood is an even number of pixels, the pixel being processed wil
 </tr>
 </table>
  
-### Syntax
+### Command Line Syntax
 ```
 focalStat(stat, image, neighborhoodSize, ignoreNoData)
 ```
-### Parameters
+##### Parameters
 * stat
 
     the statistic to compute against the neighborhood pixel values (including the pixel being processed). Must be one of:
@@ -603,7 +884,7 @@ focalStat(stat, image, neighborhoodSize, ignoreNoData)
 
     When "true", the statistical computation will only include neighborhood pixels that are not nodata. The nodata pixel values are ignored. When "false", if any of the pixels in the neighborhood are nodata, then the output pixel value is set to nodata.
 
-### Examples:
+##### Examples:
 ```
 # Compute the mean value of the neighborhood around each pixel where the neighborhood is 15 pixels wide and tall
 focalStat("mean", [myimage], "15p", "true")
@@ -612,16 +893,53 @@ focalStat("mean", [myimage], "15p", "true")
 focalStat("mean", [myimage], "300m", "true")
 ```
 
+### Python Syntax
+```
+image.focalStat(stat, neighborhoodSize, ignoreNoData)
+```
+##### Parameters
+* stat
+
+    the statistic to compute against the neighborhood pixel values (including the pixel being processed). Must be one of:
+  * "min"
+  * "max"
+  * "range"
+  * "count"
+  * "sum"
+  * "mean"
+  * "median"
+  * "stddev"
+
+* image
+
+    MrGeo input image to process
+* neighborhoodSize
+
+    The size of the square neighborhood of pixels to use which can be specified in pixels (e.g. "10p") or meters (e.g. "300m")
+* ignoreNoData
+
+    When True, the statistical computation will only include neighborhood pixels that are not nodata. The nodata pixel values are ignored. When False, if any of the pixels in the neighborhood are nodata, then the output pixel value is set to nodata.
+
+##### Examples:
+```
+myImage = mrgeo.load_image("my-image")
+# Compute the mean value of the neighborhood around each pixel where the neighborhood is 15 pixels wide and tall
+myImage.focalStat("mean", "15p", True)
+
+# Compute the median value of the neighborhood around each pixel where the neighborhood is 300 meters wide and tall
+myImage.focalStat("mean", "300m", True)
+```
+
 ## Kernel Function
 Performs a spatial kernel by doing a weighted average over each pixel. The weighted average is determined by the kernel method used. The following rules also apply:
 * Any input null value is ignored and not included in weighting.
 * Only the first channel of the raster is processed.
 
-### Syntax
+### Command Line Syntax
 ```
 kernel(type, image, parameters)
 ```
-### Parameters
+##### Parameters
 * type
 
     The kernel type to apply.
@@ -639,43 +957,85 @@ kernel(type, image, parameters)
 
     The sigma to use for the kernel in meters
 
-### Examples:
+##### Examples:
 ```
 kernel("gaussian", [myimage], 125.0)
 kernel("laplacian", [myimage], 250.0)
 ```
 
+### Python Syntax
+```
+image.kernel(type, sigma)
+```
+##### Parameters
+* image
+
+    MrGeo image on which to run the kernel
+* type
+
+    The kernel type to apply.
+    * gaussian - gaussian kernel
+    * laplacian - laplacian kernel
+* sigma
+
+    The sigma to use for the kernel in meters
+
+##### Examples:
+```
+myImage = mrgeo.load_image("my-image")
+myImage.kernel("gaussian", 125.0)
+myImage.kernel("laplacian", 250.0)
+```
 
 ## Mosaic Function
-Mosaics multiple images together into a single output image. The order of the inputs is important because each pixel of the output gets its value from the first input that has a non-nodata value for that pixel. If the bounds of the inputs differ, the resulting image will be across the minimum bounding rectangle of all the inputs.
+Mosaics multiple images together into a single output image. The order of the inputs is important because each pixel of the output gets its value from the first input that has a non-nodata value for that pixel. If the bounds of the inputs differ, the resulting image will be across the maximum bounding rectangle of all the inputs.
 
-### Syntax
+### Command Line Syntax
 ```
 mosaic(input1, input2, [input3, ...])
 ```
-### Parameters
+##### Parameters
 * inputs - each of the rasters to mosaic together
 
-### Examples:
+##### Examples:
 ```
 mosaic([myimage1], [myimage2])
 mosaic([myimage1], [myimage2], [myimage3], [myimage4])
 ```
 
+### Python Syntax
+```
+input1.mosaic(args)
+```
+##### Parameters
+* input1 - the first image to be included in the mosaic
+* args - a variable argument list for image2 through imageN to be included in the mosaic
+
+##### Examples:
+```
+myImage1 = mrgeo.load_image("image1")
+myImage2 = mrgeo.load_image("image2")
+myImage3 = mrgeo.load_image("image3")
+myImage4 = mrgeo.load_image("image4")
+
+myImage1.mosaic(myImage2)
+myImage1.mosaic(myImage2, myImage3, myImage4)
+```
+
 ## quantiles Function
 Computes quantiles for an existing raster and produces a copy of that raster with the quantiles stored in its metadata. Because quantiles are compute-intensive, MrGeo does not compute them automatically for all images like it does other statistics. This map algebra function allows the user to control when quantiles are computed and for which images. To speed up the computation, the caller can optionally specify a value for the "fraction" parameter, resulting in random sampling the specified fraction of pixels from each tile to use in the computation. For example, specifying 0.5 results in using half of the available pixel values to compute the quantiles. Using a fraction < 1.0 results in estimated quantile values in favor of speeding up the operation.
 
-### Syntax
+### Command Line Syntax
 ```
 quantiles(inputImage, numQuantiles, [fraction])
 ```
-### Parameters
+##### Parameters
 
-* inputImage - The image for qhich quantiles should be computed
+* inputImage - The image for which quantiles should be computed
 * numQuantiles - The number of quantiles to compute. Specifying 4 indicates to compute quartiles which will compute the 3 values that define the quartiles. Specifying 10 indicates to compute deciles which will compute the 9 values that define the deciles.
-* fraction - A value between 0.0 and 1.0 that determine the fraction of the pixels from each tile that are sampled without replacement for the quantile computation.
+* fraction - A value between 0.0 and 1.0 that determines the fraction of the pixels from each tile that are randomly sampled without replacement for the quantile computation.
 
-### Examples:
+##### Examples:
 
 In the following script, the output of the map algebra script itself is a raster of 0's and 1's based on whether the slope at each pixel is 0 or greater than 0. In order to save the slope computation itself, include the "save" function call.
 ```
@@ -684,6 +1044,28 @@ quantiles([myInput], 10);
 # compute estimated deciles for the input image by sampling 30 percent of the pixel values of each input tile
 # without replacement
 quantiles([myInput], 10, 0.3);
+```
+
+### Python Syntax
+```
+inputImage.quantiles(numQuantiles, fraction=1.0)
+```
+##### Parameters
+
+* inputImage - The image for which quantiles should be computed
+* numQuantiles - The number of quantiles to compute. Specifying 4 indicates to compute quartiles which will compute the 3 values that define the quartiles. Specifying 10 indicates to compute deciles which will compute the 9 values that define the deciles.
+* fraction - A value between 0.0 and 1.0 that determines the fraction of the pixels from each tile that are randomly sampled without replacement for the quantile computation.
+
+##### Examples:
+
+In the following script, the output of the map algebra script itself is a raster of 0's and 1's based on whether the slope at each pixel is 0 or greater than 0. In order to save the slope computation itself, include the "save" function call.
+```
+myInput = mrgeo.load_image("my-input")
+# compute exact deciles for the input image
+myInput.quantiles(10);
+# compute estimated deciles for the input image by sampling 30 percent of the pixel values of each input tile
+# without replacement
+myInput.quantiles(10, 0.3);
 ```
 
 ## RasterizeVector and RasterizePoints Functions
@@ -700,11 +1082,11 @@ The bounds parameters determine the geographic size of the output image. The bou
 
 RasterizePoints is a performance optimized version of RasterizeVector when the input vector data contains only point data.
 
-### Syntax
+### Command Line Syntax
 ```
 RasterizeVector(vectorInput, aggregationType, cellSize, [attribute], minX, minY, maxX, maxY)
 ```
-### Parameters
+##### Parameters
 
 * vectorInput - This is an HDFS path to a vector source (.tsv, .csv, .shp file)
 * aggregationType - The type of aggregation to use for calculating individual pixel values when those pixels overlap features from the vectorInput. See the description of this function for details.
@@ -718,7 +1100,7 @@ RasterizeVector(vectorInput, aggregationType, cellSize, [attribute], minX, minY,
 * maxX (optional) - The right edge of the output image
 * maxY (optional) - The top edge of the output image
 
-### Examples:
+##### Examples:
 ```
 # The MASK aggregation type does not use an attribute from the features, so it must be left out
 RasterizeVector([/mrgeo/vectors/myFeatures.shp], "MASK", "15z", -92.0, 38.0, -89.0, 41.0)
@@ -733,19 +1115,46 @@ OR
 RasterizePoints([/mrgeo/vectors/myPoints.shp], "SUM", "15z", "field1", -92.0, 38.0, -89.0, 41.0)
 ```
 
+### Python Syntax
+```
+vectorInput.rasterizevector(aggregator, cellsize, column=None)
+pointsInput.rasterizepoints(aggregator, cellsize, column=None)
+```
+##### Parameters
+
+* vectorInput - This is the vector data to be rasterized
+* aggregator - The type of aggregation to use for calculating individual pixel values when those pixels overlap features from the vectorInput. See the description section for more details on the aggregators available.
+* cellsize - Determines the pixel resolution of the output image. Specify a value in:
+  * meters, for example "30m"
+  * a specific zoom level, for example "15z"
+  * a value in degrees, for example "0.0000214577" or "0.0000214577d"
+* column - The name of the column/attribute to use for aggregation types that use the value of a specific attribute (see the description of this function for more information). For aggregation types that don't require an attribute, set this parameter to None.
+
+##### Examples:
+```
+myFeatures = mrgeo.load_vector("myFeatures.shp")
+myPoints = mrgeo.load_vector("myPoints.shp")
+# The MASK aggregation type does not use an attribute from the features, so it must be left out
+myFeatures.rasterizevector("MASK", "15z")
+
+# The SUM aggregation type requires an attribute name
+myFeatures.rasterizevector("SUM", "15z", "field1")
+myPoints.rasterizepoints("SUM", "15z", "field1")
+```
+
 ## save Function
 Saves the result of a map algebra expression to an named output. If the output already exists, it will be overwritten. This is useful for saving intermediate results during the process of running a map algebra script.
 
-### Syntax
+### Command Line Syntax
 ```
 save(input, outputName)
 ```
-### Parameters
+##### Parameters
 
 * input - The data to be persisted (typically a previously assigned variable or an expression)
 * outputName - The name where the output is to be persisted. If that name is "myoutput" for example, then you could reference that in a map algebra script as "[myoutput]" if you need to use it later.
 
-### Examples:
+##### Examples:
 
 In the following script, the output of the map algebra script itself is a raster of 0's and 1's based on whether the slope at each pixel is 0 or greater than 0. In order to save the slope computation itself, include the "save" function call.
 ```
@@ -754,16 +1163,34 @@ save(s, "myElevationSlope");
 result = con([myElevationSlope] > 0, 1, 0);
 ```
 
+### Python Syntax
+```
+input.save(outputName)
+```
+##### Parameters
+
+* input - The data to be persisted (typically a previously assigned variable or an expression)
+* outputName - The name where the output is to be persisted. If that name is "myoutput" for example, then you could reference that in a map algebra script by loading it with a call to mrgeo.load_image or mrgeo.load_vector
+
+##### Examples:
+
+In the following script, the output of the map algebra script itself is a raster of 0's and 1's based on whether the slope at each pixel is 0 or greater than 0. In order to save the slope computation itself, include the "save" function call.
+```
+s = slope([myElevation]);
+save(s, "myElevationSlope");
+result = con(mrgeo.load_image("myElevationSlope") > 0, 1, 0);
+```
+
 ## slope Function
 Computes the slope at each pixel using elevation input data. Takes a single band raster elevation input and calculates the slope as rise over run and returns that as a single band 32-bit float raster. Slope is calculated using Horn's formula as described [here](http://www.cs.bgu.ac.il/~icbv071/Readings/1981-Horn-Hill_Shading_and_the_Reflectance_Map.pdf).
 
 If units for the output pixel values are not specified, the default units are radians.
 
-### Syntax
+### Command Line Syntax
 ```
 slope(elevationInput, [units])
 ```
-### Parameters
+##### Parameters
 
 * elevationInput - The elevation data from which to compute slope
 * units (optional) - The units of the pixel values in the output
@@ -772,9 +1199,90 @@ slope(elevationInput, [units])
   * "gradient"
   * "percent"
 
-### Examples:
+##### Examples:
 ```
 slope([myElevation], "deg");
+```
+
+### Python Syntax
+```
+elevationInput.slope(units="rad")
+```
+##### Parameters
+
+* elevationInput - The elevation data from which to compute slope
+* units (optional) - The units of the pixel values in the output
+  * "deg"
+  * "rad" (default value)
+  * "gradient"
+  * "percent"
+
+##### Examples:
+```
+myElevation = mrgeo.load_image("my-elevation")
+myElevation.slope("deg");
+```
+
+## directionalslope Function
+Computes the slope from each pixel to each of its 8 neighbors using elevation input data and stores the results in eight different bands as follows:
+
+<table>
+
+<tr>
+<td align="center">Band 8</td>
+<td align="center">Band 1</td>
+<td align="center">Band 2</td>
+</tr>
+<tr>
+<td align="center">Band 7</td>
+<td align="center">X</td>
+<td align="center">Band 3</td>
+</tr>
+<tr>
+<td align="center">Band 6</td>
+<td align="center">Band 5</td>
+<td align="center">Band 4</td>
+</tr>
+
+</table>
+
+The slope value in each direction is calculated as the arctan of rise over run.
+
+### Command Line Syntax
+```
+directionalslope(elevationInput, units)
+```
+##### Parameters
+
+* elevationInput - The elevation data from which to compute slope
+* units (optional) - The units of the pixel values in the output. The default value is "rad".
+  * "deg"
+  * "rad"
+  * "gradient"
+  * "percent"
+
+##### Examples:
+```
+mySlope = directionalslope([my-elevation], "deg");
+```
+
+### Python Syntax
+```
+elevationInput.directionalslope(units="rad")
+```
+##### Parameters
+
+* elevationInput - The elevation data from which to compute slope
+* units (optional) - The units of the pixel values in the output
+  * "deg"
+  * "rad"
+  * "gradient"
+  * "percent"
+
+##### Examples:
+```
+myElevation = mrgeo.load_image("myElevation")
+mySlope = myElevation.directionalslope("deg");
 ```
 
 ## aspect Function
@@ -782,32 +1290,56 @@ Computes the aspect at each pixel using elevation input data. Takes a single ban
 
 If units for the output pixel values are not specified, the default units are radians.
 
-### Syntax
+Aspect assigns the value of the flatValue argument to pixels that are flat. Specify NaN for flatValue if you want flat pixels to have a nodata value.
+
+### Command Line Syntax
 ```
-aspect(elevationInput, [units])
+aspect(elevationInput, [units], [flatValue])
 ```
-### Parameters
+##### Parameters
 
 * elevationInput - The elevation data from which to compute slope
 * units (optional) - The units of the pixel values in the output
   * "deg"
   * "rad"
   * "percent"
+* flatValue (optional) - the value to assign to pixels that are flat, default value is -1.
 
-### Examples:
+##### Examples:
 ```
-aspect([myElevation], "deg");
+aspect([my-elevation], "deg");
+aspect([my-elevation], "deg", 0);
+aspect([my-elevation], "deg", "NaN");
+```
+
+### Python Syntax
+```
+elevationInput.aspect(units="rad",flatValue=-1.0)
+```
+##### Parameters
+
+* elevationInput - The elevation data from which to compute slope
+* units (optional) - The units of the pixel values in the output
+  * "deg"
+  * "rad" (default value if units = None)
+  * "percent"
+* flatValue (optional) - the value to assign to pixels that are flat, default value is -1.
+
+##### Examples:
+```
+myElevation = mrgeo.load_image("my-elevation")
+myElevation.aspect(units="deg", flatValue=float("nan"))
 ```
 
 ## statistics Function
 For a set of input images, this function computes statistics for each pixel across that set of input images. For example, given three input images, you can compute the average value for each pixel across all three of those images. This is very useful for time series analysis of imagery. The output is an image that encompasses the overall bounds of all of the input images, and each output pixel contains the computed statistic for that pixel across all the input images. For any given pixel, a nodata value for that pixel in any of the inputs is ignored for the computation. For example when computing the "count" statistic across three inputs, if a pixel has nodata in one of the inputs, then the output value for that pixel will be 2.
 
-### Syntax
+### Command Line Syntax
 ```
 statistics(method, image1, image2 [, imageN ...])
 stats(method, image1, image2 [, imageN ...])
 ```
-### Parameters
+##### Parameters
 
 * method - the name of the statistic to compute - one of:
   * "count"
@@ -820,22 +1352,47 @@ stats(method, image1, image2 [, imageN ...])
   * "sum"
 * images - input images across which to compute pixel statistics
 
-### Examples:
+##### Examples:
 ```
 stats("mean", [myImage1], [myImage2], [myImage3]);
 statistics("median", [myImage1], [myImage2], [myImage3], [myImage4]);
+```
+
+### Python Syntax
+```
+image1.statistics(method, image2 [, imageN ...])
+image1.stats(method, image2 [, imageN ...])
+```
+##### Parameters
+
+* method - the name of the statistic to compute - one of:
+  * "count"
+  * "min"
+  * "max"
+  * "mean"
+  * "median"
+  * "mode"
+  * "stddev"
+  * "sum"
+* images - input images across which to compute pixel statistics
+
+##### Examples:
+```
+myImage1 = mrgeo.load_image("my-image-1")
+myImage2 = mrgeo.load_image("my-image-2")
+myImage3 = mrgeo.load_image("my-image-3")
+myImage4 = mrgeo.load_image("my-image-4")
+myImage1.stats("mean", myImage2, myImage3);
+myImage1.statistics("median", myImage2, myImage3, myImage4);
 ```
 
 # Other Functions
 
 ## LeastCostPath Function
 
-LeastCostPath calculates the path from source points to destination points on a cost raster (most likely generated by the CostDistance operation). The process follows the least cost pixels starting from the destination locations until reaching the source locations. The following rules also apply:
+LeastCostPath calculates the path from source points to destination points on a cost raster (most likely generated by the CostDistance operation). The process follows the least cost pixels starting from the destination locations until reaching the first source location.
 
- * The cost raster has exactly one source pixel.
- * The destination points list contains exactly one destination location.
-
-The output is a vector RDD that can be used as input to any map algebra function that takes a vector input source. It contains a single featurewith a LINESTRING geometry column and the following attributes:
+The output is a vector RDD that can be used as input to any map algebra function that takes a vector input source. It contains one LINESTRING feature for each destination point corresponding to the least cost path to that destination point. The output features also include the following attributes:
 
  * VALUE - the path cost
  * DISTANCE - the path distance in meters (the sum of the distances between the points in the linestring)
@@ -843,26 +1400,43 @@ The output is a vector RDD that can be used as input to any map algebra function
  * MAXSPEED - the maximum speed along the path
  * AVGSPEED - the average speed along the path (i.e. DISTANCE / VALUE)
 
-### Syntax
+### Command Line Syntax
 ```
-LeastCostPath([costZoomLevel], costRaster, destinationPoint)
+LeastCostPath(costRaster, destinationPoints)
 ```
 
-### Parameters
-* costZoomLevel
-
-    The zoom level of the cost surface at which to compute the least cost path
+##### Parameters
 * costRaster
 
     The raster populated with cost values for each pixel
 * destinationPoint
 
-    Vector input destination for path calculations (currently only InlineCsv)
+    A source of vector points. One least cost path will be generated for each point to the closest source point from the cost raster.
 
-### Examples:
+##### Examples:
 ```
 dest = InlineCsv("GEOMETRY","'POINT(66.2 34.7)'");
 lcp = LeastCostPath([/mrgeo/images/cost], dest);
+```
+
+### Python Syntax
+```
+destinationPoints.leastcostpath(costRaster)
+```
+
+##### Parameters
+* costRaster
+
+    The raster populated with cost values for each pixel
+* destinationPoints
+
+    A source of vector points. One least cost path will be generated for each point to the closest source point from the cost raster.
+
+##### Examples:
+```
+costRaster = costdistance(...)
+destinationPoints = inlinecsv("GEOMETRY","'POINT(66.2 34.7)'")
+lcp = LeastCostPath(costRaster, destinationPoints)
 ```
 
 # Vector Data Support
@@ -994,11 +1568,11 @@ This function is a convenience for the case where there is a small set of featur
 
 Each feature can include geometry as well as additional attributes, and multiple features are supported. The entire set of features is specified as a string in map algebra. Within that string, the schema for the data must be specified followed by records/features are delimited by a semi-colon (;). Fields within a record are delimited by a comma.
 
-#### Syntax
+#### Command Line Syntax
 ```
 InlineCsv(columnNames, values)
 ```
-#### Parameters
+##### Parameters
 
 * columnNames - a delimited string containing the definition for each column
 
@@ -1008,10 +1582,30 @@ InlineCsv(columnNames, values)
 
   Multiple features can be specified, separated by semi-colons. Within each record, column values must be separated by commas. Field values can be encapsulated in single quotes if needed. Use of single quotes is required if field values can contain embedded semi-colons or commas. It does not support embedded single quotes. For the "geometry" column, the values must be in WKT format.
 
-#### Examples:
+##### Examples:
 ```
 InlineCsv("x,y,crime_type", "-118.1934, 34.243, theft;-117.845, 33.649, breaking and entering");
 InlineCsv("geometry,crime_type", "'POINT(-118.1934 34.243)', theft;'POINT(-117.845 33.649)', breaking and entering");
+```
+
+#### Python Syntax
+```
+inlinecsv(columnNames, values)
+```
+##### Parameters
+
+* columnNames - a delimited string containing the definition for each column
+
+  Column names are delimited by a comma. The feature geometry can be read either as latitude and longitude coordinates for points or as WKT geometry. If latitudes and longitudes are used, those fields must be given the names "x" and "y". If a WKT geometry field is used, you must name that field "geometry".
+
+* values - a delimited string containing one or more records with values for each column
+
+  Multiple features can be specified, separated by semi-colons. Within each record, column values must be separated by commas. Field values can be encapsulated in single quotes if needed. Use of single quotes is required if field values can contain embedded semi-colons or commas. It does not support embedded single quotes. For the "geometry" column, the values must be in WKT format.
+
+##### Examples:
+```
+inlinecsv("x,y,crime_type", "-118.1934, 34.243, theft;-117.845, 33.649, breaking and entering");
+inlinecsv("geometry,crime_type", "'POINT(-118.1934 34.243)', theft;'POINT(-117.845 33.649)', breaking and entering");
 ```
 
 ## Vector Output

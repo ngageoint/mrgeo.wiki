@@ -33,13 +33,15 @@ mrgeo = MrGeo()
 
 mrgeo.start()
 
-# Map Algebra code goes here...
+try:
+    # Map Algebra code goes here...
 
-elev = mrgeo.load_image("aster-30m")
-result = elev.slope(elev)
-result.save("aster-slope-30m")
+    elev = mrgeo.load_image("aster-30m")
+    result = elev.slope(elev)
+    result.save("aster-slope-30m")
 
-mrgeo.stop()
+finally:
+    mrgeo.stop()
 </pre>
 
 The map algebra syntax in python is object-oriented as shown in the above sample. An image is initially loaded by calling the MrGeo.load_image function which returns a MrGeo raster object. That object can then be used to invoke any of the raster map algebra functions (like "slope" in the above example). The raster functions also return raster objects which can be used to call other raster functions.
@@ -52,6 +54,15 @@ myNewImage = myImage + 1
 </pre>
 
 Also be sure to run the "save" method for any results you wish to save.
+
+## The MrGeo Python Class
+
+As shown in the above sample, the MrGeo class must be instantiated to provide the context within which MrGeo executes. That class also provides the following functions:
+
+* **create_points**(lon, lat, lon, lat, ...) - where the arguments consist of pairs of longitude and latitude world coordinate pairs. The return value is a vector map op that can be passed to other map algebra functions that take vector map op arguments.
+* **ingest_image**(name, zoom, categorical) - where name is the image source path, zoom is the optional zoom level at which to ingest the image, and categorical is an optional boolean which should be True if the source image contains categorical data. The return value is a raster map op that can be passed to other map algebra functions that accept image arguments.
+* **load_image**(imageName) - where imageName is the name of an ingested MrGeo image. The return value is a raster map op that can be passed to other map algebra functions that accept image arguments.
+* **load_vector**(vectorName) - where vectorName is the name of a vector source (e.g. a shapefile, tsv file, csv file, or GeoWave data source). The return value is a vector map op that can be passed to other map algebra functions that take vector map op arguments.
 
 ## Examples
 
