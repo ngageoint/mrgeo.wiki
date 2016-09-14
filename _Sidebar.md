@@ -23,6 +23,7 @@
   * HDFS (default)
   * [[Accumulo|Accumulo-as-Primary-Data-Provider]]
 - Design Proposals
+  * [[MrsPyramidV3]]
   * [[PyMrGeo]]
   * ~~[[Sparkifying MapAlgebra]]~~
   * ~~[[Vector Data and Spark]]~~
