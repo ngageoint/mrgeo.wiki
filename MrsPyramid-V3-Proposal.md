@@ -31,6 +31,43 @@ We propose creating a new MrGeoRaster class to replace the use of Raster. It wil
  * save time by reducing the amount of memory to be garbage collected
  * limit changes to existing code by mimicing a subset of the Raster API
 
+## Experiment
+
+To test the theory on performance improvement, we made some targeted changes to MrGeo to mimic the new approach through a narrow thread of execution of our slope command with the following results. The first set of results is on a small area while the second set of results super tiny.
+
+```
+mrgeo mapalgebra -o slopetest -e"slope([/mrgeo/images/santiago-aster])" -l
+
+Existing code:
+Elapsed time: 00:02:09.572 (129572)
+Time Serializing (toWritable): 00:00:07.301 (5.63%) calls: 5796 avg time/call: 1ms
+Time Deserializing (toRaster): 00:00:08.498 (6.56%) calls: 6913 avg time/call: 1ms
+Combined time : 00:00:15.799 (12.19%) calls: 12709 avg time/call: 1ms
+
+Test code:
+Elapsed time: 00:01:37.885 (97885)
+Time Serializing (toWritable): 00:00:00.000 (0.00%) calls: 5796 avg time/call: 0ms
+Time Deserializing (toMrGeoRaster): 00:00:00.500 (0.01%) calls: 6913 avg time/call: 0ms
+Combined time : 00:00:00.500 (0.01%) calls: 12709 avg time/call: 0ms
+
+(75.5%!) 1.32x faster!
+
+For the tiny image:
+
+Existing code:
+Elapsed time: 00:00:08.650
+Time Serializing (toWritable): 00:00:00.261 (3.02%) calls: 96 avg time/call: 2ms
+Time Deserializing (toRaster): 00:00:00.319 (3.69%) calls: 130 avg time/call: 2ms
+Combined time : 00:00:00.580 (6.71%) calls: 226 avg time/call: 2ms
+
+Test code:
+Elapsed time: 00:00:06.774
+Time Serializing (toWritable): 00:00:00.000 (0.00%) calls: 96 avg time/call: 0ms
+Time Deserializing (toMrGeoRaster): 00:00:00.300 (0.04%) calls: 130 avg time/call: 0ms
+Combined time : 00:00:00.300 (0.04%) calls: 226 avg time/call: 0ms
+
+(78.3%) 1.28x faster!
+```
 ## Code Impact
 
 ### MrGeoRaster Class
