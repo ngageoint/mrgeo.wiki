@@ -24,7 +24,7 @@
   * [[Accumulo|Accumulo-as-Primary-Data-Provider]]
 - Design Proposals
   * [[MrsPyramidV3|MrsPyramid-V3-Proposal]]
-  * [[Geotrellis|MrGeo/Geotrellis Comparison]]
+  * [[MrGeo/Geotrellis Comparison|Geotrellis]]
   * [[PyMrGeo]]
   * ~~[[Sparkifying MapAlgebra]]~~
   * ~~[[Vector Data and Spark]]~~
