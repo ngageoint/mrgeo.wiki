@@ -28,11 +28,11 @@ Small, medium, large area processing.  The goal is to produce all
 
 small area = Santiago-aster dataset
 
-medium area - ??? dataset
+medium area - Hannibal through the Alps dataset
 
 large area - world-wide SRTM v3 30m dataset
 
-Perform these steps for all 3 areas
+Perform these steps for all 3 areas and record runtimes and and the resulting image sizes
 
 ### Step 3.1
 
@@ -40,7 +40,7 @@ Ingest the source image(s)
 
 ### Step 3.2
 
-Perform a slope operation
+Perform a gradient slope operation
 
 <pre>
 elev = mrgeo.load_image("santiago-aster")
@@ -67,5 +67,8 @@ cost = tobler.costdist(mrgeo.create_point(-70.538, -33.607), 50000)
 
 ## Step 4
 
-Write up, as objectively as possible, the pros and cons of working in each platform
+Write up, as objectively as possible, the pros and cons of working in each platform. Include information about:
 
+ * map algebra functions available in each platform
+ * ease of ingesting source imagery
+ * ease of accessing imagery and support for OGC standards
