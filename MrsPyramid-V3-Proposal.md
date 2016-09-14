@@ -1,4 +1,4 @@
-# MrsPyramid V3
+# Overview
 
 This is a proposal for a change in the MrGeo image storage format to gain performance as well as simplify code.
 
