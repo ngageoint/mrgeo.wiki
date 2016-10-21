@@ -23,6 +23,7 @@
   * HDFS (default)
   * [[Accumulo|Accumulo-as-Primary-Data-Provider]]
 - Design Proposals
+  * [[MrsPyramidTurboIndex|MrsPyramid-turbo-index]]
   * [[MrsPyramidV3|MrsPyramid-V3-Proposal]]
   * [[MrGeo/Geotrellis Comparison|Geotrellis]]
   * [[PyMrGeo]]
