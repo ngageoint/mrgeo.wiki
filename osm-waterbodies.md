@@ -1,9 +1,10 @@
-## Rasterizing OpenStreetMaps Water-body
+## Setting Up
 
 * Download an OpenStreetMaps (OSM) planet file in pbf format (http://wiki.openstreetmap.org/wiki/Planet.osm)
 
 * Install osmosis (this can be tricky, but it does work.  I used the latest from https://wiki.openstreetmap.org/wiki/Osmosis and run it locally)
 
+### Rasterizing OpenStreetMaps Water-body
 
 * Run osmosis to create an xml file of rivers and lakes
 ```
@@ -51,3 +52,13 @@ mrgeo mapalgebra -o osm-waterbodies -e "rasterizevector([/mrgeo/vectors/osm-wate
 
 ## Rasterizing OpenStreetMaps Roads
 
+* Run osmosis to create an xml file of rivers and lakes
+```
+osmosis --read-pbf planet-latest.osm.pbf --tf accept-ways highway=motorway,trunk,primary,secondary,tertiary,unclassified,residential,service,motorway_link,trunk_link,primary_link,secondary_link,tertiary_link,living_street,pedestrian,track,road --tf accept-relations highway=motorway,trunk,primary,secondary,tertiary,unclassified,residential,service,motorway_link,trunk_link,primary_link,secondary_link,tertiary_link,living_street,pedestrian,track,road --used-node  --write-xml roads.osm
+```
+
+* If you use QGIS, you can follow these instructions for converting the XML files to SQLLITE: http://learnosm.org/en/osm-data/osm-in-qgis/ (Name the SQLLITE db roads.osm.db_)
+
+ ** Export road linesstrings
+  
+```ogr2ogr -f "CSV" roads.csv roads.osm.db -sql "select OGR_GEOM_WKT from roads_polylines" -dialect OGRSQL```
