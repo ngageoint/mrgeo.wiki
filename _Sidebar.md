@@ -12,6 +12,7 @@
     * [[Web Services REST API|Web-Services-REST-API]]
     * [[MrGeo Unit Testing|MrGeo Unit Testing]]
     * [[Encrypted Configuration|Encrypted-Configuration]]
+    * [[Rasterizing OpenStreetMaps Water-Bodies and Roads|osm-waterbodies]]
 - Concepts
   * [[MrsPyramid|MrsPyramid-Format]]
   * [[TMS Tiles Chart|TMS-Tiles-Chart]]
