@@ -13,17 +13,16 @@ osmosis --read-pbf planet-latest.osm.pbf --tf accept-ways natural=water  waterwa
 
 * If you use QGIS, you can follow these instructions for converting the XML files to SQLLITE: http://learnosm.org/en/osm-data/osm-in-qgis/ (Name the SQLLITE db _water.osm.db_)
 
- ** Export water linesstrings
+* Export water linesstrings
   
 ```ogr2ogr -f "CSV" waterlines.csv water.osm.db -sql "select OGR_GEOM_WKT from waterways_polylines" -dialect OGRSQL```
 
- ** Export water polygons
-
+* Export water polygons
 ```ogr2ogr -f "CSV" waterpolys.csv water.osm.db -sql "select OGR_GEOM_WKT from waterways_polygons" -dialect OGRSQL```
 
 * Download the OSM water coastlines shape files from http://openstreetmapdata.com/data/water-polygons
 
- ** Export the coastlines
+* Export the coastlines
 
 ```ogr2ogr -f "CSV" watercoastlines.csv  coastline/water_polygons.shp -sql "select OGR_GEOM_WKT from water_polygons" -dialect OGRSQL```
 
@@ -33,22 +32,19 @@ cat watercoastlines.csv > osm-water.csv
 cat waterlines.csv >> osm-water.csv
 cat waterpolys.csv >> osm-water.csv
 ```
-
- ** You may want to randomize the vectors in the file, which will make the rasterization _much_ more efficient.  Basically, all the big ocean polygons are in one place in the file and it that one task will take a long time in rasterization
+ * You may want to randomize the vectors in the file, which will make the rasterization _much_ more efficient.  Basically, all the big ocean polygons are in one place in the file and it that one task will take a long time in rasterization
 ```
 shuf -o osm-water-randomized.csv osm-water.csv
 mv osm-water-randomized.csv osm-water.csv
 ```
-
 Now use can use that file to rasterize water (remember to move it somewhere the mrgeo cluster can access it)
 
-### Now run mrgeo and rasterize the vectors.  
+### Run mrgeo and rasterize the vectors.  
 
 This command will rasterize the water at zoom level 12 (~30m)
 ```
 mrgeo mapalgebra -o osm-waterbodies -e "rasterizevector([/mrgeo/vectors/osm-water.csv], 'MASK', '12z')"
 ```
-
 
 ## Rasterizing OpenStreetMaps Roads
 
@@ -59,6 +55,6 @@ osmosis --read-pbf planet-latest.osm.pbf --tf accept-ways highway=motorway,trunk
 
 * If you use QGIS, you can follow these instructions for converting the XML files to SQLLITE: http://learnosm.org/en/osm-data/osm-in-qgis/ (Name the SQLLITE db roads.osm.db_)
 
- ** Export road linesstrings
+* Export road linesstrings
   
 ```ogr2ogr -f "CSV" roads.csv roads.osm.db -sql "select OGR_GEOM_WKT from roads_polylines" -dialect OGRSQL```
