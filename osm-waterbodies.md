@@ -10,6 +10,7 @@
 ```
 osmosis --read-pbf planet-latest.osm.pbf --tf accept-ways natural=water  waterway=riverbank,river,canal --tf accept-relations natural=water  waterway=riverbank,river,canal --used-node  --write-xml water.osm
 ```
+This took about 3 1/2 hours on a local machine
 
 * If you use QGIS, you can follow these instructions for converting the XML files to SQLLITE: http://learnosm.org/en/osm-data/osm-in-qgis/ (Name the SQLLITE db _water.osm.db_)
 
