@@ -56,7 +56,10 @@ osmosis --read-pbf planet-latest.osm.pbf --tf accept-ways highway=motorway,trunk
 
 * If you use QGIS, you can follow these instructions for converting the XML files to SQLLITE: http://learnosm.org/en/osm-data/osm-in-qgis/ (Name the SQLLITE db roads.osm.db_)
 
-* Now
+ * When doing the "Export OpenStreetMap topology to SpatiaLite" step, make sure to select the "highway and maxspeed" tags.  They will be used in the next step.
+
+* Make sure each road has a maxspeed value.  Do this by creating and joining a speed table.
+
 * Export road linesstrings
   
 ```ogr2ogr -f "CSV" roads.csv roads.osm.db -sql "select OGR_GEOM_WKT from roads_polylines" -dialect OGRSQL```
