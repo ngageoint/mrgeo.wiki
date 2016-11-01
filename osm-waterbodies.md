@@ -60,6 +60,35 @@ osmosis --read-pbf planet-latest.osm.pbf --tf accept-ways highway=motorway,trunk
 
 * Make sure each road has a maxspeed value.  Do this by creating and joining a speed table.
 
+| highway | maxspeed |
+| --------|:-------------:|
+|motorway|100|
+|trunk|70|
+|primary|65|
+|secondary|60|
+|tertiary|50|
+|unclassified|30|
+|residential|30|
+|service|20|
+|motorway_link|70|
+|trunk_link|65|
+|primary_link|60|
+|secondary_link|50|
+|tertiary_link|40|
+|living_street|10|
+|pedestrian|6|
+|track|20|
+|road|35|
+
+Create an index on the roads_polylines table (`CREATE INDEX highway_idx ON roads_polylines`)
+
+Use a sql editor, like spatialite_gui to make this easier.  Create the default_speeds table (maybe use the import CSV to make it easier) and index the highway field `CREATE unique INDEX default_highway_idx ON default_speeds(highway)`
+
+Add a default speed where needed
+```
+UPDATE roads_polylines SET maxspeed=(SELECT maxspeed FROM default_speeds WHERE roads_polylines.highway=default_speeds.highway) WHERE maxspeed is NULL
+```
+
 * Export road linesstrings
   
 ```ogr2ogr -f "CSV" roads.csv roads.osm.db -sql "select OGR_GEOM_WKT from roads_polylines" -dialect OGRSQL```
