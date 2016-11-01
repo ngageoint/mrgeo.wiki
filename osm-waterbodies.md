@@ -91,4 +91,4 @@ UPDATE roads_polylines SET maxspeed=(SELECT maxspeed FROM default_speeds WHERE r
 
 * Export road linesstrings
   
-```ogr2ogr -f "CSV" roads.csv roads.osm.db -sql "select OGR_GEOM_WKT from roads_polylines" -dialect OGRSQL```
+```ogr2ogr -f "CSV" roads.csv roads.osm.db -sql "select OGR_GEOM_WKT,maxspeed from roads_polylines" -dialect OGRSQL```
