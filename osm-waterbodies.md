@@ -6,20 +6,17 @@
 
 ### Rasterizing OpenStreetMaps Water-body
 
-* Run osmosis to create an xml file of rivers and lakes
+* Run ogr2ogr to create CSV files of rivers and lakes
 ```
-osmosis --read-pbf planet-latest.osm.pbf --tf accept-ways natural=water  waterway=riverbank,river,canal --tf accept-relations natural=water  waterway=riverbank,river,canal --used-node  --write-xml water.osm
+# water lines
+ogr2ogr -f "CSV" waterlines.csv planet-latest.osm.pbf -sql "SELECT OGR_GEOM_WKT from lines WHERE waterway='river' OR waterway='riverbank' OR waterway='canal' or natural='water'" -dialect OGRSQL
+
+# water multilines
+ogr2ogr -f "CSV" watermultilines.csv planet-latest.osm.pbf -sql "SELECT OGR_GEOM_WKT from multilinestrings WHERE waterway='river' OR waterway='riverbank' OR waterway='canal' or natural='water'" -dialect OGRSQL
+
+# water polys
+ogr2ogr -f "CSV" waterpolys.csv planet-latest.osm.pbf -sql "SELECT OGR_GEOM_WKT from multipolygons WHERE waterway='river' OR waterway='riverbank' OR waterway='canal' or natural='water'" -dialect OGRSQL
 ```
-This took about 3 1/2 hours on a local machine
-
-* If you use QGIS, you can follow these instructions for converting the XML files to SQLLITE: http://learnosm.org/en/osm-data/osm-in-qgis/ (Name the SQLLITE db _water.osm.db_)
-
-* Export water linesstrings
-  
-```ogr2ogr -f "CSV" waterlines.csv water.osm.db -sql "select OGR_GEOM_WKT from waterways_polylines" -dialect OGRSQL```
-
-* Export water polygons
-```ogr2ogr -f "CSV" waterpolys.csv water.osm.db -sql "select OGR_GEOM_WKT from waterways_polygons" -dialect OGRSQL```
 
 * Download the OSM water coastlines shape files from http://openstreetmapdata.com/data/water-polygons
 
@@ -27,18 +24,26 @@ This took about 3 1/2 hours on a local machine
 
 ```ogr2ogr -f "CSV" watercoastlines.csv  coastline/water_polygons.shp -sql "select OGR_GEOM_WKT from water_polygons" -dialect OGRSQL```
 
-* Merge the three data files into one
+* Merge the data files into one
 ``` 
-cat watercoastlines.csv > osm-water.csv
-cat waterlines.csv >> osm-water.csv
-cat waterpolys.csv >> osm-water.csv
+tail -q -n +2 watercoastlines.csv waterlines.csv watermultilines.csv waterpolys.csv > osm-water.csv
 ```
+
  * You may want to randomize the vectors in the file, which will make the rasterization _much_ more efficient.  Basically, all the big ocean polygons are in one place in the file and it that one task will take a long time in rasterization
 ```
 shuf -o osm-water-randomized.csv osm-water.csv
 mv osm-water-randomized.csv osm-water.csv
 ```
 Now use can use that file to rasterize water (remember to move it somewhere the mrgeo cluster can access it)
+
+Remember MrGeo also needs a columns file (osm-water.csv.columns)
+
+```
+<?xml version="1.0" encoding="UTF-8"?>
+<AllColumns firstLineHeader="false">
+  <Column name="GEOMETRY" type="Nominal"/>
+</AllColumns>
+```
 
 ### Run mrgeo and rasterize the vectors.  
 
@@ -49,18 +54,23 @@ mrgeo mapalgebra -o osm-waterbodies -e "rasterizevector([/mrgeo/vectors/osm-wate
 
 ## Rasterizing OpenStreetMaps Roads
 
-* Run osmosis to create an xml file of roads
+* Run ogr2ogr to create CSV files of rivers and lakes
+
 ```
-osmosis --read-pbf planet-latest.osm.pbf --tf accept-ways highway=motorway,trunk,primary,secondary,tertiary,unclassified,residential,service,motorway_link,trunk_link,primary_link,secondary_link,tertiary_link,living_street,pedestrian,track,road --tf accept-relations highway=motorway,trunk,primary,secondary,tertiary,unclassified,residential,service,motorway_link,trunk_link,primary_link,secondary_link,tertiary_link,living_street,pedestrian,track,road --used-node  --write-xml roads.osm
+# roads lines
+ogr2ogr -f "CSV" roads.csv planet-latest.osm.pbf -sql "SELECT OGR_GEOM_WKT,highway,maxspeed from lines WHERE highway='motorway' OR highway='trunk' OR highway='primary' OR highway='secondary' OR highway='tertiary' OR highway='unclassified' OR highway='residential' OR highway='service' OR highway='motorway_link' OR highway='trunk_link' OR highway='primary_link' OR highway='secondary_link' OR highway='tertiary_link' OR highway='living_street' OR highway='pedestrian' OR highway='track' OR highway='road'" -dialect OGRSQL
+
+# roads muiltilines
+ogr2ogr -f "CSV" roads-multilines.csv planet-latest.osm.pbf -sql "SELECT OGR_GEOM_WKT,highway,maxspeed from multilinestrings WHERE highway='motorway' OR highway='trunk' OR highway='primary' OR highway='secondary' OR highway='tertiary' OR highway='unclassified' OR highway='residential' OR highway='service' OR highway='motorway_link' OR highway='trunk_link' OR highway='primary_link' OR highway='secondary_link' OR highway='tertiary_link' OR highway='living_street' OR highway='pedestrian' OR highway='track' OR highway='road'" -dialect OGRSQL
+
+# roads polys
+ogr2ogr -f "CSV" roads-polys.csv roads-latest.osm.pbf -sql "SELECT OGR_GEOM_WKT,highway,maxspeed from multipolygons WHERE highway='motorway' OR highway='trunk' OR highway='primary' OR highway='secondary' OR highway='tertiary' OR highway='unclassified' OR highway='residential' OR highway='service' OR highway='motorway_link' OR highway='trunk_link' OR highway='primary_link' OR highway='secondary_link' OR highway='tertiary_link' OR highway='living_street' OR highway='pedestrian' OR highway='track' OR highway='road'" -dialect OGRSQL
 ```
 
-* If you use QGIS, you can follow these instructions for converting the XML files to SQLLITE: http://learnosm.org/en/osm-data/osm-in-qgis/ (Name the SQLLITE db roads.osm.db_)
-
- * When doing the "Export OpenStreetMap topology to SpatiaLite" step, make sure to select the "highway and maxspeed" tags.  They will be used in the next step.
-
-* Export road linesstrings
-  
-```ogr2ogr -f "CSV" roads.csv roads.osm.db -sql "select OGR_GEOM_WKT,maxspeed from roads_polylines" -dialect OGRSQL```
+* Merge the data files into one
+``` 
+tail -q -n +2 roads-lines.csv roads-multilines.csv roads-polys.csv > osm-roads.csv
+```
 
 * Make sure each road has a correct maxspeed value.  Do this by running this python script.
 
@@ -191,10 +201,10 @@ def get_maxspeed(speed, units, highway):
 
     return speed
 
-file = open('roads.csv')
+file = open('osm-roads.csv')
 roads = csv.reader(file)
 
-output = open('roads-corrected.csv', 'w')
+output = open('osm-roads-corrected.csv', 'w')
 roads_corrected = csv.writer(output)
 
 row = 0
@@ -234,6 +244,26 @@ for road in roads:
     row = row + 1
 
 print row
+```
+
+Now use can use that file to rasterize water (remember to move it somewhere the mrgeo cluster can access it)
+
+Remember MrGeo also needs a columns file (osm-roads.csv.columns)
+
+```
+<?xml version="1.0" encoding="UTF-8"?>
+<AllColumns firstLineHeader="false">
+  <Column name="GEOMETRY" type="Nominal"/>
+  <Column name="highway" type="Nominal"/>
+  <Column name="maxspeed" type="Numeric"/>
+</AllColumns>
+```
+
+### Run mrgeo and rasterize the vectors.  
+
+This command will rasterize the roads at zoom level 12 (~30m)
+```
+mrgeo mapalgebra -o osm-roads -e "rasterizevector([/mrgeo/vectors/osm-roads.csv], 'MASK', '12z')"
 ```
 
 
