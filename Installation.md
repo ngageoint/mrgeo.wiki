@@ -17,6 +17,8 @@
 
 1. Define the MRGEO_CONF_DIR environment variable to point to the conf subdirectory in that directory.
 
+1. Copy the color scale files to HDFS by doing the following. Create /mrgeo directory in your HDFS (hadoop fs -mkdir /mrgeo). Change directory to the MrGeo directory. Put the the color-scales directory into HDFS (hadoop fs -put color-scales /mrgeo).
+
 1. Optionally place the MrGeo bin directory in your system PATH.
 
 1. Now you are ready to run the MrGeo command-line as described [[here|Command-line-interface]]
