@@ -17,6 +17,6 @@
 
 1. Define the MRGEO_CONF_DIR environment variable to point to the conf subdirectory in that directory.
 
-1. Optionally place the MrGeo home directory in your system PATH.
+1. Optionally place the MrGeo bin directory in your system PATH.
 
 1. Now you are ready to run the MrGeo command-line as described [[here|Command-line-interface]]
