@@ -30,6 +30,7 @@ __Quick Links__
   * [Vector Input](#vector-input)
     * [Delimited Text](#delimited-text)
     * [Shapefile](#shapefile)
+    * [PostGIS](#postgis)
     * [GeoWave](#geowave)
     * [InlineCsv Map Algebra Function](#inlinecsv-map-algebra-function)
   * [Vector Output](#vector-output)
@@ -489,7 +490,7 @@ CostDistance(sourcePoints, [zoomLevel], friction, [maxCost])
 ##### Parameters
 * sourcePoints
 
-    Specifies the points from which the cost distance is calculated. This can be any vector data source of points (e.g. InlineCsv, shapefile, GeoWave).
+    Specifies the points from which the cost distance is calculated. This can be any vector data source of points (e.g. InlineCsv, shapefile, PostGIS, GeoWave).
 * zoomLevel
 
     This optional parameter specifies the zoom level of the output raster. If not specified, the maximum zoom level of the input friction image will be used.
@@ -1476,6 +1477,28 @@ The columns file is an XML file containing the schema for its corresponding deli
 ### Shapefile
 
 In order to read data from a shapefile, simply enclose the name of the .shp file in square brackets. Note that if you only specify the file name (e.g. [roadways.shp]), the HDFS data provider will look for that file in the vector base path specified in mrgeo.conf. You can also use the full path to the shapefile within HDFS (or S3).
+
+### PostGIS
+
+Reading vector data from PostGIS involves specifying the source database connection properties and query information in the data source definition directly in map algebra. The available properties are described below. The properties are delimited in the data source specification by semi-colons. You can use double quotes around the property values if needed. An example is
+
+<pre>
+[pg:url=jdbc:postgresql://my.server/planet;user=my-user;password="my-password";query="select highway, ST_AsText(way) AS geom from planet_osm_line where ST_Intersects(way, ST_MakeEnvelope(6, 46, 10, 50, 4326)) AND (highway is not null)";ssl=true;wktField=geom;geometryField=way]
+</pre>
+
+PostGIS data source properties include:
+
+| Property | Description |
+|----------|-------------|
+| url | The JDBC syntax URL for connecting to your Postgres database instance. It looks like "jdbc:postgres://my.server/db-name", replacing "my.server" with the name or IP address of your server and "db-name" with the name of the database on that Postgres instance tot connect to. |
+| user | The name of the database user for running the query. Make sure to pick a user who has read access to the table(s) to be queried |
+| password | The password for the selected user |
+| query | The query to execute (in PostGIS syntax). You may select any subset of columns from a single table or a joined set of tables. You may include a WHERE clause or whatever other syntax is needed. One of the returned fields must contain the geometry in WKT format. The PostGIS ST_AsText function returns WKT for a geometry field. It can be an actual field or an aliased field. |
+| ssl | true or false depending on whether your Postgres instance requires connecting via SSL. |
+| wktField | The name of the returned column containing the WKT for the geometry. MrGeo converts this WKT to a MrGeo geometry object internally for processing. |
+| geometryField | The name of the actual column containing the geometry. This is used for computing the bounds of the returned set of features for metadata. This is not needed if you have specified mbrQuery. |
+| countQuery | MrGeo will attempt to dynamically generate a SQL statement for counting the total number of features being queried. That count is used for partitioning the data for processing. It does this by using the 'query' field value and replacing everything in between the first "SELECT" and "FROM" keywords with "COUNT(*)". Due to the complexity of SQL, that approach may not always work, in which case the user can explicitly specify the count query using this property. |
+| mbrQuery | This property is used only when reporting metadata from the command line. If this property is not specified, MrGeo will try to use the value of 'query', replacing everything between the first "SELECT" and "FROM" keywords with "ST_AsText(ST_Extent(geometryField))" to query the database for the extents (minimum bounding rectangle) of the features. Due to the complexity of SQL syntax, this may not always work, and in that case, the mbrQuery property can be explicitly set here. Note that "geometryField" is replaced the actual value of the "geometryField" property you define in this data source. |
 
 ### GeoWave
 
