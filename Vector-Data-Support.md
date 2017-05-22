@@ -6,4 +6,4 @@ If you rasterize a vector data source containing roads at two different points i
 
 There are many uses for performing analytics that use rasterized vector data, and these were just a couple of examples. There are also additional options available for assigning pixel values from vector data. For more information on RasterizeVector, [[click here|Map-algebra-reference#rasterizevector-function]].
 
-MrGeo can read vector data from several sources, including delimited text (csv, tsv), GeoWave and shapefiles.
+MrGeo can read vector data from several sources, including shapefiles, delimited text (csv, tsv), PostGIS and GeoWave.
