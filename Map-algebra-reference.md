@@ -1483,7 +1483,7 @@ In order to read data from a shapefile, simply enclose the name of the .shp file
 Reading vector data from PostGIS involves specifying the source database connection properties and query information in the data source definition directly in map algebra. The available properties are described below. The properties are delimited in the data source specification by semi-colons. You can use double quotes around the property values if needed. An example is
 
 <pre>
-[pg:url=jdbc:postgresql://my.server/planet;user=my-user;password="my-password";query="select highway, ST_AsText(way) AS geom from planet_osm_line where ST_Intersects(way, ST_MakeEnvelope(6, 46, 10, 50, 4326)) AND (highway is not null)";ssl=true;wktField=geom;geometryField=way]
+[pg:url=jdbc:postgresql://my.server/planet;username=my-user;password="my-password";query="select highway, ST_AsText(way) AS geom from planet_osm_line where ST_Intersects(way, ST_MakeEnvelope(6, 46, 10, 50, 4326)) AND (highway is not null)";ssl=true;wktField=geom;geometryField=way]
 </pre>
 
 PostGIS data source properties include:
@@ -1491,7 +1491,7 @@ PostGIS data source properties include:
 | Property | Description |
 |----------|-------------|
 | url | The JDBC syntax URL for connecting to your Postgres database instance. It looks like "jdbc:postgres://my.server/db-name", replacing "my.server" with the name or IP address of your server and "db-name" with the name of the database on that Postgres instance tot connect to. |
-| user | The name of the database user for running the query. Make sure to pick a user who has read access to the table(s) to be queried |
+| username | The name of the database user for running the query. Make sure to pick a user who has read access to the table(s) to be queried |
 | password | The password for the selected user |
 | query | The query to execute (in PostGIS syntax). You may select any subset of columns from a single table or a joined set of tables. You may include a WHERE clause or whatever other syntax is needed. One of the returned fields must contain the geometry in WKT format. The PostGIS ST_AsText function returns WKT for a geometry field. It can be an actual field or an aliased field. |
 | ssl | true or false depending on whether your Postgres instance requires connecting via SSL. |
