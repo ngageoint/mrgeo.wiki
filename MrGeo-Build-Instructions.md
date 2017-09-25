@@ -107,9 +107,9 @@ For even more convenience, the `mvn-build` script checks for the existence of a 
 MrGeo contains code that implements a subset of OGC web services. It can be run on the command line for testing and development. It can also be hosted within a web server.
 
 To build the stand-alone web server, from the MrGeo top-level directory, run the following (changing settings as required for your environment):
-'''
+```
 ./build ogc apache272 -Pstandalone-webserver -jv 1.8 -Dgdal.version=1.11.4
-'''
+```
 If you are using AWS and your MrGeo images are stored in S3, you can also include -Penable-s3a on that command line to enable access to S3 from your web service.
 
 When the build is complete, in the distribution/distribution-tgz/target subdirectory, there is a tarball containing the install footprint of the MrGeo web services.
