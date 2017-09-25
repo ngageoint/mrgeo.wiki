@@ -110,7 +110,9 @@ To build the stand-alone web server, from the MrGeo top-level directory, run the
 ```
 ./build ogc apache272 -Pstandalone-webserver -jv 1.8 -Dgdal.version=1.11.4
 ```
-If you are using AWS and your MrGeo images are stored in S3, you can also include -Penable-s3a on that command line to enable access to S3 from your web service.
+To also include the building a WAR file for deploying MrGeo to a web server, add "-Pinclude-war" to the build command line. The WAR file will be in the distribution/distribution-war/target subdirectory.
+
+If you are using AWS and your MrGeo images are stored in S3, you can add -Penable-s3a on the build command line to enable access to S3 from your web service.
 
 When the build is complete, in the distribution/distribution-tgz/target subdirectory, there is a tarball containing the install footprint of the MrGeo web services.
 
