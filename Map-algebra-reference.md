@@ -1085,7 +1085,7 @@ RasterizePoints is a performance optimized version of RasterizeVector when the i
 
 ### Command Line Syntax
 ```
-RasterizeVector(vectorInput, aggregationType, cellSize, [attribute], minX, minY, maxX, maxY)
+RasterizeVector(vectorInput, aggregationType, cellSize, [attribute], [minX, minY, maxX, maxY], [boundsRaster], [linePointWidth])
 ```
 ##### Parameters
 
@@ -1100,15 +1100,26 @@ RasterizeVector(vectorInput, aggregationType, cellSize, [attribute], minX, minY,
 * minY (optional) - The bottom edge of the output image
 * maxX (optional) - The right edge of the output image
 * maxY (optional) - The top edge of the output image
+* boundsRaster (optional) - An existing MrGeo image whose bounds should be used for the output image. If the minX, minY, maxX and maxY are specified, then boundsRaster cannot be used and vice versa.
+* linePointWidth (optional) - The width to use when drawing lines and points while rasterizing. Defaults to 1 pixel. Can be specified in pixels (e.g. "1p"), meters (e.g. "10m") or degrees (e.g. 0.0000013411)
 
 ##### Examples:
 ```
-# The MASK aggregation type does not use an attribute from the features, so it must be left out
+# The MASK aggregation type does not use an attribute from the features, so it must be left out.
+# The bounds of the output image can be specified with min lon, min lat, max lon, max lat
+# arguments
 RasterizeVector([/mrgeo/vectors/myFeatures.shp], "MASK", "15z", -92.0, 38.0, -89.0, 41.0)
+
+# The bounds of the output image can be obtained from a MrGeo image's metadata. The line point width
+# can be specified in meters.
+RasterizeVector([/mrgeo/vectors/myFeatures.shp], "MASK", "15z", [/mrgeo/images/image-for-bounds], "10m")
 
 # The bounds are optional, but execution is slower because it has to scan the input features
 # and compute the minimum bounding rectangle
 RasterizeVector([/mrgeo/vectors/myFeatures.shp], "MASK", "15z")
+
+# You can specify the linePointWidth without specifying bounds
+RasterizeVector([/mrgeo/vectors/myFeatures.shp], "MASK", "15z", "2p")
 
 # The SUM aggregation type requires an attribute name
 RasterizeVector([/mrgeo/vectors/myFeatures.shp], "SUM", "15z", "field1", -92.0, 38.0, -89.0, 41.0)
@@ -1118,8 +1129,8 @@ RasterizePoints([/mrgeo/vectors/myPoints.shp], "SUM", "15z", "field1", -92.0, 38
 
 ### Python Syntax
 ```
-vectorInput.rasterizevector(aggregator, cellsize, column=None)
-pointsInput.rasterizepoints(aggregator, cellsize, column=None)
+vectorInput.rasterizevector(aggregator, cellsize, column=None, lineWidth=1.0)
+pointsInput.rasterizepoints(aggregator, cellsize, column=None, lineWidth=1.0)
 ```
 ##### Parameters
 
@@ -1141,6 +1152,10 @@ myFeatures.rasterizevector("MASK", "15z")
 # The SUM aggregation type requires an attribute name
 myFeatures.rasterizevector("SUM", "15z", "field1")
 myPoints.rasterizepoints("SUM", "15z", "field1")
+
+# Note that the lineWidth argument is always specified in pixels from Python
+myFeatures.rasterizevector("SUM", "15z", "field1", lineWidth=2.0)
+
 ```
 
 ## save Function
