@@ -30,4 +30,4 @@ See [#18](../issues/18)
 
 When building MrGeo with the optional GeoWave data provider support included, you need to make sure the GeoWave artifacts and dependencies are available. As of this writing, GeoWave is not available in maven central, however it is expected to become available in maven central in the future.
 
-If it is not in maven central when you build, then you will have to build and deploy GeoWave from source. Follow the build instructions at https://ngageoint.github.io/geowave/documentation.html#building-2 and install it into your local maven repository.
+If it is not in maven central when you build, then you will have to build and deploy GeoWave from source. Follow the build instructions at http://locationtech.github.io/geowave/devguide.html#building-code and install it into your local maven repository.
