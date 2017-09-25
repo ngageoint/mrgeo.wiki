@@ -1,4 +1,4 @@
-#**_MrGeo_** 
+# **_MrGeo_** 
 
 MrGeo (pronounced "Mister Geo") is an open source geospatial toolkit designed to provide raster-based geospatial processing capabilities performed at scale. MrGeo enables global geospatial big data image processing and analytics.
 
@@ -24,7 +24,7 @@ Exemplar MrGeo Use Cases:
 *	Large Scale Batch Processing and Serving:  MrGeo has been used to pre-compute global 1 ArcSecond (nominally 30 meters) elevation data (300+ GB) into derivative raster products : slope, aspect, relative elevation, terrain shaded relief (collectively terabytes in size), and Tobler and Pingel friction surfaces
 *	Global Computation of Cost Distance:  Given all pub locations in OpenStreetMap, compute 2 hour drive  times from each location.  The full resolution is  1 ArcSecond (30 meters nominally) 
 
-###MrGeo in Action
+### MrGeo in Action
 
 <a href="http://www.youtube.com/watch?feature=player_embedded&v=Z3fPTTtZ60I
 " target="_blank"><img src="http://img.youtube.com/vi/Z3fPTTtZ60I/0.jpg" 
@@ -32,6 +32,6 @@ alt="IMAGE ALT TEXT HERE" width="240" height="180" border="10" /></a>
 
 [YouTube explainer](http://youtu.be/Z3fPTTtZ60I?list=FLBRaZ-IsIB44ikg-9n1RKtw)
 
-###License
+### License
 
 MrGeo  software use, modification, and distribution rights are stipulated within the [Apache 2.0 license](http://www.apache.org/licenses/LICENSE-2.0.html)
