@@ -1,6 +1,6 @@
 # Install Dependencies
 
-1. In order to run MrGeo, you must first install GDAL version 1.9.2 or later on all nodes in your Hadoop cluster. The same version must be installed on each node.
+1. In order to run MrGeo, you must first install GDAL version 1.9.2 or later on all nodes in your Hadoop cluster. The same version must be installed on each node. Note that if you are installing a MrGeo build that included only web services, there is no need for Hadoop to be installed, but you do need to have the gdal and gdal-java packages installed.
 
 1. Make sure that when you build MrGeo, you specify the GDAL version that you are installing on your cluster (using -Dgdal.version=<my GDAL version>).
 
