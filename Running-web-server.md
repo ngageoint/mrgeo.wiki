@@ -1,16 +1,16 @@
 MrGeo contains a built-in web server providing OGC services. It utilizes an embedded Jetty server, and it supports both HTTP and HTTPS. The first step is of course to build and install MrGeo. You can either build the full MrGeo or a web services only MrGeo as described in [[MrGeo-Build-Instructions]] and then install as described in [[Installation]].
 
-If you installed the full MrGeo onto the master node of a Hadoop cluster, then you can simply run:
-<pre>
-mrgeo webserver
-</pre>
-
 If you installed a web services only build of MrGeo, then you need to run the MrGeo web server through Java:
 <pre>
 java -cp $MRGEO_COMMON_DIR/*:$MRGEO_COMMON_DIR/lib/* org.mrgeo.cmd.MrGeo webserver
 </pre>
 
-There are arguments available for the web server as well:
+If you installed the full MrGeo onto the master node of a Hadoop cluster, then you can simply run:
+<pre>
+mrgeo webserver
+</pre>
+
+In either case, there are arguments available for the web server as well:
 
 | Argument | Description |
 | -------- | ----------- |
