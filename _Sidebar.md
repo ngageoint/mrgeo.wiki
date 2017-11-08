@@ -2,11 +2,11 @@
 - Getting Started
   * [[Dependencies|MrGeo-Build-Dependencies]]
   * [[Building MrGeo|MrGeo-Build-Instructions]]
-  * Setting up a webserver
 - How to Use
     * [[Installation|Installation]]
     * [[Command-line interface|Command-line-interface]]
     * [[Ingesting imagery|Ingesting-imagery]]
+    * [[Running web server|Running-web-server]]
     * [[Running map algebra|Running-map-algebra]]
     * [[Running map algebra in Python|Running-map-algebra-in-python]]
     * [[Web Services REST API|Web-Services-REST-API]]
