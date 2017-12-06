@@ -24,6 +24,7 @@ __Quick Links__
   * [save](#save-function)
   * [slope](#slope-function)
   * [statistics](#statistics-function)
+  * [zoom](#zoom-function)
 * [Other Functions](#other-functions)
   * [LeastCostPath](#leastcostpath-function)
 * [Vector Data Support](#vector-data-support)
@@ -1400,6 +1401,40 @@ myImage3 = mrgeo.load_image("my-image-3")
 myImage4 = mrgeo.load_image("my-image-4")
 myImage1.stats("mean", myImage2, myImage3);
 myImage1.statistics("median", myImage2, myImage3, myImage4);
+```
+
+## zoom Function
+The output of this function is the input image pinned to the specified zoom level. What this means is that anytime the output is used as input to another map algebra function, only the specified zoom level of the image is used. An example use case is when running a cost distance, it would be faster to process a lower resolution friction surface if the higher resolution is not needed (maybe for preliminary results for example).
+
+### Command Line Syntax
+```
+zoom(image, zoom)
+```
+##### Parameters
+
+* image - input image for which to pin the zoom level
+* zoom - the zoom level of the image to use (1..20)
+
+##### Examples:
+```
+srcPoint = InlineCsv("GEOMETRY", "'POINT(66.67 34.04)'");
+friction = zoom([/mrgeo/images/myfriction], 9);
+# Uses the maxzoom level of the friction surface and max cost of 30000
+result = CostDistance(srcPoint, friction, 30000);
+```
+
+### Python Syntax
+```
+image.zoom(9)
+```
+##### Parameters
+
+* zoom - the zoom level to use (1..20)
+
+##### Examples:
+```
+myImage = mrgeo.load_image("my-image")
+myImageZoom9 = myImage.zoom(9)
 ```
 
 # Other Functions
